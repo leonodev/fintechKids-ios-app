@@ -1,11 +1,11 @@
 //
-//  MenuHomeItem.swift
+//  FHKMenuHomeItem.swift
 //  FintechHomeKids
 //
 //  Created by Fredy Leon on 28/8/26.
 //
 
-public struct MenuHomeItem: Decodable {
+public struct FHKMenuHomeItem: Sendable, Equatable {
     public let id: Int
     public let name: String
     public let icon: String
@@ -25,3 +25,13 @@ public struct MenuHomeItem: Decodable {
         self.active = active
     }
 }
+
+#if DEBUG
+
+public extension FHKMenuHomeItem {
+    static var previewMenuHomeItem: FHKMenuHomeItem {
+        FHKMenuHomeItem(id: 1, name: "payments", icon: "payments-icon", label_localized_key: "key_payments_title", active: true)
+    }
+}
+
+#endif

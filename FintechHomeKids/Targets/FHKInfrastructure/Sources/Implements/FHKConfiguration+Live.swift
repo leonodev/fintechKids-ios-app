@@ -8,6 +8,7 @@
 import Foundation
 import FLibInjections
 import FLibStorage
+import FHKCore
 
 public extension FHKConfiguration {
     
@@ -77,6 +78,24 @@ public extension FHKConfiguration {
             return hasAccess && hasRefresh
         }
         
+        config.enabledLanguages = {
+            state.enabledLanguages
+        }
+        config.menuHomeItems = {
+            state.menuHomeItems
+        }
+        config.cachedTimeExpiration = {
+            state.cachedTimeExpiration
+        }
+        
+        config.saveRemoteConfig = { enabledLanguages, menuHomeItems, cachedTimeExpiration in
+            state.saveRemoteConfig(
+                enabledLanguages: enabledLanguages,
+                menuHomeItems: menuHomeItems,
+                cachedTimeExpiration: cachedTimeExpiration
+            )
+        }
+        
         return config
     }
 }
@@ -90,6 +109,20 @@ private final class LiveState: @unchecked Sendable {
     private var accessToken: String?
     private var refreshToken: String?
     private var environmentType: FHKEnvironmentType = .current
+    
+    private var _enabledLanguages: [String] = ["es", "en", "it", "fr"]
+    private var _menuHomeItems: [FHKMenuHomeItem] = []
+    private var _cachedTimeExpiration: Int = 5
+    
+    var enabledLanguages: [String] {
+        lock.withLock { _enabledLanguages }
+    }
+    var menuHomeItems: [FHKMenuHomeItem] {
+        lock.withLock { _menuHomeItems }
+    }
+    var cachedTimeExpiration: Int {
+        lock.withLock { _cachedTimeExpiration }
+    }
     
     private var storage: FHKStorageManager {
         inject.fhkStorage
@@ -182,6 +215,27 @@ private final class LiveState: @unchecked Sendable {
         lock.withLock {
             self.accessToken = nil
             self.refreshToken = nil
+        }
+    }
+    
+    func saveRemoteConfig(
+        enabledLanguages: [String: Bool],
+        menuHomeItems: [FHKMenuHomeItem],
+        cachedTimeExpiration: Int
+    ) {
+        let activeLanguages = enabledLanguages
+            .filter(\.value)
+            .map(\.key)
+            .sorted()
+
+        let activeMenus = menuHomeItems
+            //.filter(\.active)
+            .sorted { $0.id < $1.id }
+
+        lock.withLock {
+            _enabledLanguages = activeLanguages
+            _menuHomeItems = activeMenus
+            _cachedTimeExpiration = cachedTimeExpiration
         }
     }
 }

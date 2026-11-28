@@ -12,8 +12,6 @@ import FLibStorage
 
 public extension FHKRegisterRepository {
     
-    
-    
     static var live: Self {
         var repo = Self()
     

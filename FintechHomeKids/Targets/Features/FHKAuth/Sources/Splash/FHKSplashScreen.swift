@@ -55,6 +55,9 @@ public struct FHKSplashScreen: View {
                 break
             }
         }
+        .task {
+            await viewModel.action(.startSplash)
+        }
     }
     
     var loadedView: some View {
@@ -85,11 +88,6 @@ public struct FHKSplashScreen: View {
             
             
         }
-        .onAppear {
-            Task {
-                await viewModel.action(.checkVersion)
-            }
-        }
     }
     
     var loadingView: some View {
@@ -113,7 +111,7 @@ public struct FHKSplashScreen: View {
     func serviceUnavailableView() -> ServiceUnavailableView {
         ServiceUnavailableView {
             Task {
-                await viewModel.action(.tryCheckVersion)
+                await viewModel.action(.tryAgain)
             }
         }
     }

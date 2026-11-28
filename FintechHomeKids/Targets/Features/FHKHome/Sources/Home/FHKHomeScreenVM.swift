@@ -25,8 +25,8 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
         inject.fhkGoalsRepository
     }
     
-    private var fhkRemoteConfig: FHKRemoteConfig {
-        inject.fhkRemoteConfig
+    private var fhkConfiguration: FHKConfiguration {
+        inject.fhkConfiguration
     }
     
     public var fhkToast: FHKToast {
@@ -159,13 +159,8 @@ private extension FHKHomeScreenVM {
     }
     
     func fetchMenuBotomHome() async {
-        do {
-            try await fhkRemoteConfig.fetchConfig()
-            let menus = fhkRemoteConfig.menuHomeItems
-            viewState.settingMenuOption(items: menus())
-        } catch {
-            return
-        }
+        let menus = fhkConfiguration.menuHomeItems()
+        viewState.settingMenuOption(items: menus)
     }
     
     func showNotificationError(msn: String) {

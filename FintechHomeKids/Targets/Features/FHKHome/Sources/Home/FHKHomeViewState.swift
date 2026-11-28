@@ -100,7 +100,7 @@ public class FHKHomeViewState {
         ]
     }
     
-    public func settingMenuOption(items: [MenuHomeItem]) {
+    public func settingMenuOption(items: [FHKMenuHomeItem]) {
         for item in items {
             menuTabBarItems.append(
                 FHKMenuTabBar.Item(title: item.label_localized_key.localized.capitalizingFirstLetter(),

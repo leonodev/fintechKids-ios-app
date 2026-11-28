@@ -28,6 +28,16 @@ public struct FHKConfiguration: Sendable {
     public var deleteTokens: @Sendable () throws -> Void = { }
     public var hasSavedToken: @Sendable () -> Bool = { false }
     
+    public var enabledLanguages: @Sendable () -> [String] = { [] }
+    public var menuHomeItems: @Sendable () -> [FHKMenuHomeItem] = { [] }
+    public var cachedTimeExpiration: @Sendable () -> Int = { 5 }
+    
+    public var saveRemoteConfig: @Sendable (
+        _ enabledLanguages: [String: Bool],
+        _ menuHomeItems: [FHKMenuHomeItem],
+        _ cachedTimeExpiration: Int
+    ) -> Void = { _, _, _ in }
+    
     public init() {}
 }
 
@@ -90,6 +100,18 @@ extension FHKConfiguration {
         preview.saveTokens = {_,_ in }
         
         preview.hasSavedToken = { true }
+        
+        preview.enabledLanguages = {
+            ["es", "en"]
+        }
+        
+        preview.menuHomeItems = {
+            [FHKMenuHomeItem.previewMenuHomeItem]
+        }
+        
+        preview.cachedTimeExpiration = {
+            3
+        }
         
      return preview
     }

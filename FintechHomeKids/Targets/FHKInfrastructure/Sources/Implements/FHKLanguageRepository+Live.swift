@@ -16,12 +16,7 @@ public extension FHKLanguageRepository {
         var repository = Self()
         
         repository.fetchConfig = {
-            do {
-                try await inject.fhkRemoteConfig.fetchConfig()
-                return inject.fhkRemoteConfig.enabledLanguages()
-            } catch {
-                return []
-            }
+            inject.fhkConfiguration.enabledLanguages()
         }
         
         repository.changeLanguageApp = { language in

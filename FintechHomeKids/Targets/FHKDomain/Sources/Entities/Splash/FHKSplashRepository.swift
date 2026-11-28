@@ -10,6 +10,7 @@ import FLibInjections
 import FHKCore
 
 public struct FHKSplashRepository: Sendable {
+    public var loadSetting: @Sendable () async throws(FHKAppError) -> FHKRemoteConfigEntity = { throw  FHKAppError.unknown }
     public var readLanguageCurrent: @Sendable () async throws(FHKAppError) -> String? = { nil }
     public var checkVersion: @Sendable (_ params: FHKAppVersionParams) async throws(FHKAppError) -> FHKAppVersionEntity? = { _ in throw FHKAppError.unknown
     }
@@ -29,6 +30,14 @@ public extension FHKSplashRepository {
     
     static var test: Self {
         var repository = Self()
+        
+        repository.loadSetting = {
+            FHKRemoteConfigEntity(cachedTimeExpiration: 1,
+                                  enabledLanguages: ["en" : true],
+                                  menusBottomBarEnables: [FHKMenuHomeItem.previewMenuHomeItem],
+                                  updatedAt: "2026-11-28T05:49:06.791Z")
+        }
+        
         repository.readLanguageCurrent = { "es" }
         
         repository.checkVersion = { _ in

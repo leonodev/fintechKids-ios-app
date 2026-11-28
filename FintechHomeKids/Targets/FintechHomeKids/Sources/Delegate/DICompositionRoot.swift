@@ -33,7 +33,6 @@ enum DICompositionRoot {
         )
         inject.fhkEnvironment = .live
         inject.fhkSecurity = .live
-        inject.fhkRemoteConfig = .live
         inject.fhkAnalitycs = .live
         inject.fhkConfiguration = .live
         inject.fhkLanguage = .live

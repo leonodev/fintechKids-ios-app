@@ -16,6 +16,16 @@ public extension FHKSplashRepository {
         let storage = inject.fhkStorage
         
         var repository = Self()
+        
+        repository.loadSetting = { () throws(FHKAppError) in
+            let responseDto: FHKRemoteConfigResponseDto = try await FHKAPI.Builder()
+                .setPath(.remoteConfig)
+                .setMethod(.GET)
+                .build()
+                .execute()
+            
+            return responseDto.toDomain()
+        }
 
         repository.readLanguageCurrent = { () throws(FHKAppError) in
             try await storage.readDefaults(String.self, forKey: UserDefaultsKeys.languageKey)
