@@ -23,7 +23,7 @@ public struct FHKRewardListViewState {
     
     public var rewardListState: State = .loading
     public var rewardList: [FHKRewardEntity] = []
-    public var goalList: [FHKGoalEntity] = []
+    public var goalList: [FHKGoalMemberEntity] = []
     public var msnUserError: String = ""
     
     public var rewardsTitle: String {

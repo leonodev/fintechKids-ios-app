@@ -43,23 +43,17 @@ final class FHKGoalListScreenVM: FHKCore.ViewModel {
     }
     
     func fetchGoalList(force: Bool) async {
-        do {
-            guard let emailParent = getParentMail() else {
-                viewState.goalListState = .finish(result: .error)
-                return
-            }
-            
-            
-            viewState.goalListState = .loading
-            let goalList = try await fhkGoalsRepository.getGoals(emailParent, force)
-            viewState.goalList = goalList
-            viewState.goalListState = !viewState.goalList.isEmpty
-            ? .finish(result: .success)
-            : .empty
-        } catch {
-            informateError(FHKGoalError.fetchListGoalFailed)
-            viewState.goalListState = .finish(result: .error)
-        }
+//        do {
+//            viewState.goalListState = .loading
+//            let goalList = try await fhkGoalsRepository.getGoals(force)
+//            viewState.goalList = goalList
+//            viewState.goalListState = !viewState.goalList.isEmpty
+//            ? .finish(result: .success)
+//            : .empty
+//        } catch {
+//            informateError(FHKGoalError.fetchListGoalFailed)
+//            viewState.goalListState = .finish(result: .error)
+//        }
     }
 }
 

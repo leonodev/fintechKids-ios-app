@@ -201,7 +201,7 @@ public struct FHKRewardCollectScreen: View {
     }
     
     @ViewBuilder
-    private func goalContentCardView(goal: FHKGoalEntity, isContentDisabled: Bool) -> some View {
+    private func goalContentCardView(goal: FHKGoalMemberEntity, isContentDisabled: Bool) -> some View {
         VStack(alignment: .leading) {
             DescriptionCardView(title: goal.name.uppercased(),
                                 description: "",

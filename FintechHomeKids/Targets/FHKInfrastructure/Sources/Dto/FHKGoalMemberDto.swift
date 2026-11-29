@@ -19,16 +19,9 @@ public struct FHKGoalMemberDto: BusinessModelProtocol {
     let parent_email: String
 }
 
-extension FHKGoalMemberDto: MappeableToDomain {
-    public func toDomain() throws -> FHKGoalMemberEntity {
-        
-        return FHKGoalMemberEntity(goalId: self.goal_id,
-                                   memberId: self.member_id,
-                                   nameGoal: self.name_goal,
-                                   accumulatedValue: self.accumulated_value,
-                                   rewardsSystemType: self.rewards_system_type,
-                                   rewardsSystemValue: self.rewards_system_value,
-                                   parentEmail: self.parent_email
-        )
-    }
-}
+//extension FHKGoalMemberDto: MappeableToDomain {
+//    public func toDomain() throws -> FHKGoalEntity {
+//        
+//        return FHKGoalEntity(id: <#T##Int#>, createdAt: <#T##String#>, goalId: <#T##Int#>, memberId: <#T##UUID#>, rewardsSystemType: <#T##String#>, rewardsSystemValue: <#T##Int#>, accumulatedValue: <#T##Int#>, parentEmail: <#T##String#>, name: <#T##String#>, parentId: <#T##Int#>, updatedAt: <#T##String#>)
+//    }
+//}

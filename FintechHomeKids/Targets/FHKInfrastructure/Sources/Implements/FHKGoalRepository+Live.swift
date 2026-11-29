@@ -16,22 +16,28 @@ public extension FHKGoalRepository {
     static var live: Self {
         let cache = GoalsLiveCached()
         var goalsRepository = Self()
+        let emailParent = inject.fhkConfiguration.parentMail() ?? ""
         
         /// Goals
         goalsRepository.createGoal = { goal in
             try await inject.fhkGoal.createGoal(goal)
         }
         
-        goalsRepository.getGoals = { emailParent, isForceRefresh in
+        goalsRepository.getGoals = {isForceRefresh in
             if let cachedList = await cache.getValidGoalsCache(forceRefresh: isForceRefresh) {
                 Logger.info("📦 Return Goals list cached")
                 return cachedList
             }
             
             Logger.info("🌐 Getting Goals list from backend")
-            let goalList = try await inject.fhkGoal.getGoals(emailParent)
-            await cache.setGoalsCache(goalList)
-            return goalList
+            let responseDto: [FHKGoalResponseDto] = try await FHKAPI.Builder()
+                .setPath(.goals)
+                .setMethod(.GET)
+                .build()
+                .execute()
+            
+            await cache.setGoalsCache(responseDto.map { $0.toDomain() })
+            return responseDto.map { $0.toDomain() }
         }
         
         /// Member
@@ -40,28 +46,30 @@ public extension FHKGoalRepository {
         }
         
         goalsRepository.fetchGoalMember = { memberId, isForceRefresh in
-            if let cachedList = await cache.getValidMemberCache(forceRefresh: isForceRefresh) {
-                Logger.info("📦 Return Goal Member list cached")
-                return cachedList
-            }
-            
-            Logger.info("🌐 Getting Goal Member from backend")
-            let memberList = try await inject.fhkGoal.fetchGoalMember(memberId)
-            await cache.setMemberCache(memberList)
-            return memberList
+//            if let cachedList = await cache.getValidMemberCache(forceRefresh: isForceRefresh) {
+//                Logger.info("📦 Return Goal Member list cached")
+//                return cachedList
+//            }
+//            
+//            Logger.info("🌐 Getting Goal Member from backend")
+//            let memberList = try await inject.fhkGoal.fetchGoalMember(memberId)
+//            await cache.setMemberCache(memberList)
+//            return memberList
+            return []
         }
         
         /// Member Family
-        goalsRepository.fetchGoalMemberFamily = { emailParent, isForceRefresh in
-            if let cachedList = await cache.getValidMemberFamilyCache(forceRefresh: isForceRefresh) {
-                Logger.info("📦 Return Goal Member list cached")
-                return cachedList
-            }
-            
-            Logger.info("🌐 Getting goal member family list from backend")
-            let goalMemberFamilyList = try await inject.fhkGoal.fetchGoalMemberFamily(emailParent)
-            await cache.setMemberFamilyCache(goalMemberFamilyList)
-            return goalMemberFamilyList
+        goalsRepository.fetchGoalMemberFamily = { isForceRefresh in
+//            if let cachedList = await cache.getValidMemberFamilyCache(forceRefresh: isForceRefresh) {
+//                Logger.info("📦 Return Goal Member list cached")
+//                return cachedList
+//            }
+//            
+//            Logger.info("🌐 Getting goal member family list from backend")
+//            let goalMemberFamilyList = try await inject.fhkGoal.fetchGoalMemberFamily(emailParent)
+//            await cache.setMemberFamilyCache(goalMemberFamilyList)
+//            return goalMemberFamilyList
+            return []
         }
         
         goalsRepository.clearCache = {

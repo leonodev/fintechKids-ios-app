@@ -9,41 +9,62 @@ import Foundation
 import FHKCore
 
 public struct FHKGoalEntity: DomainModelProtocol {
-    public let id: Int?
-    public let expirationDate: String
+    public let id: Int
+    public let createdAt: String
+    public let goalId: Int
+    public let memberId: UUID
+    public let rewardsSystemType: String
+    public let rewardsSystemValue: Int
+    public let accumulatedValue: Int
+    public let parentEmail: String
     public let name: String
-    public let emailParent: String
-    public let value: Int
-    public let measureType: String
-    public let status: OperationStatus
-    
-    public init(id: Int? = nil,
-                expirationDate: String,
-                name: String,
-                emailParent: String,
-                value: Int,
-                measureType: String,
-                status: OperationStatus
+    public let parentId: Int
+    public let updatedAt: String
+    public init(
+        id: Int,
+        createdAt: String,
+        goalId: Int,
+        memberId: UUID,
+        rewardsSystemType: String,
+        rewardsSystemValue: Int,
+        accumulatedValue: Int,
+        parentEmail: String,
+        name: String,
+        parentId: Int,
+        updatedAt: String
     ) {
         self.id = id
-        self.expirationDate = expirationDate
+        self.createdAt = createdAt
+        self.goalId = goalId
+        self.memberId = memberId
+        self.rewardsSystemType = rewardsSystemType
+        self.rewardsSystemValue = rewardsSystemValue
+        self.accumulatedValue = accumulatedValue
+        self.parentEmail = parentEmail
         self.name = name
-        self.emailParent = emailParent
-        self.value = value
-        self.measureType = measureType
-        self.status = status
+        self.parentId = parentId
+        self.updatedAt = updatedAt
     }
 }
 
-import Foundation
+#if DEBUG
 
-public enum OperationStatus: String, CaseIterable, Sendable {
-    case inCurse = "inCurse"
-    case completed = "completed"
-    case defeated = "defeated"
-    case abandoned = "abandoned"
+public extension FHKGoalEntity {
     
-    public var value: String {
-        return self.rawValue
+    static var previewItem: Self {
+        FHKGoalEntity(id: 1,
+                      createdAt: Date().toUTC,
+                      goalId: 2,
+                      memberId: UUID(),
+                      rewardsSystemType: "coins",
+                      rewardsSystemValue: 50,
+                      accumulatedValue: 20,
+                      parentEmail: "parent@domian.com",
+                      name: "Go to park",
+                      parentId: 12,
+                      updatedAt: Date().toUTC
+        )
     }
 }
+
+#endif

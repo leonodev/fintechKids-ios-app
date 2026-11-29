@@ -11,19 +11,19 @@ import FLibInjections
 // MARK: - Contract
 public struct FHKGoal: Sendable {
     public var createGoal:
-    @Sendable(FHKGoalEntity) async throws -> Void = { _ in }
+    @Sendable(FHKGoalMemberEntity) async throws -> Void = { _ in }
     
     public var getGoals:
-    @Sendable(String) async throws -> [FHKGoalEntity] = {_ in []}
+    @Sendable(String) async throws -> [FHKGoalMemberEntity] = {_ in []}
     
     public var createGoalMember:
-    @Sendable(FHKGoalMemberEntity) async throws -> Void = {_ in }
+    @Sendable(FHKGoalEntity) async throws -> Void = {_ in }
     
     public var fetchGoalMember:
-    @Sendable(UUID) async throws -> [FHKGoalMemberEntity] = {_ in []}
+    @Sendable(UUID) async throws -> [FHKGoalEntity] = {_ in []}
     
     public var fetchGoalMemberFamily:
-    @Sendable(String) async throws -> [FHKGoalMemberEntity] = {_ in []}
+    @Sendable(String) async throws -> [FHKGoalEntity] = {_ in []}
     
     public init() {}
 }
@@ -49,19 +49,19 @@ extension FHKGoal {
         
         goals.createGoal = { _ in }
         goals.getGoals = { emailParent in
-            FHKGoalEntity.previewItem(2)
+            FHKGoalMemberEntity.previewItem(2)
         }
         
         return goals
     }
 }
 
-extension FHKGoalEntity {
+extension FHKGoalMemberEntity {
     static func previewItem(_ count: Int) -> [Self] {
-        var previewItems = [FHKGoalEntity]()
+        var previewItems = [FHKGoalMemberEntity]()
         
         for i in 1...count{
-            let item = FHKGoalEntity(id: i,
+            let item = FHKGoalMemberEntity(id: i,
                                   expirationDate: Date().toUTC,
                                   name: "PSP5 - \(i)",
                                   emailParent: "parent@domain.com",

@@ -41,28 +41,28 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
     // Other Properties
     public var familyMembersList: [FHKFamilyMemberEntity] = []
     public var rewardsCollectedList: [FHKRewardCollectedEntity] = []
-    public var goalMemberList: [FHKGoalMemberEntity] = []
+    public var goalList: [FHKGoalEntity] = []
     
     
     public init() {}
     
     enum Action: Equatable {
-        case fetchMemberFamily(force: Bool = false)
+        case fetchMembers(force: Bool = false)
         case fetchRewardsCollected(force: Bool = false)
-        case fetchMemberGoals(force: Bool = false)
+        case fetchGoals(force: Bool = false)
         case fetchInformationMenu
     }
     
     @MainActor
     func action(_ action: Action) async {
         switch action {
-        case .fetchMemberFamily(let isRefresh):
+        case .fetchMembers(let isRefresh):
             await fetchMemberFamily(isRefresh: isRefresh)
             
         case .fetchRewardsCollected(let isRefresh):
             await fetchRewardsCollected(isRefresh: isRefresh)
             
-        case .fetchMemberGoals(let isRefresh):
+        case .fetchGoals(let isRefresh):
             await fetchGoalMember(isRefresh: isRefresh)
             
         case .fetchInformationMenu:
@@ -82,12 +82,20 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
         member.identificationUUID
     }
     
-    func getListGoalForMember(memberId: UUID) -> [FHKGoalMemberEntity] {
-        goalMemberList.filter {$0.memberId == memberId}
+    func getListGoalForMember(memberId: UUID) -> [FHKGoalEntity] {
+        goalList.filter {$0.memberId == memberId}
     }
     
     func getListRewardForMember(memberId: UUID) -> [FHKRewardCollectedEntity] {
         rewardsCollectedList.filter {$0.member.identificationUUID == memberId}
+    }
+    
+    func isContentDataFamilyEmpty() async {
+        if familyMembersList.isEmpty && rewardsCollectedList.isEmpty && goalList.isEmpty {
+            viewState.isContentDataFamilyEmpty = true
+        } else {
+            viewState.isContentDataFamilyEmpty = false
+        }   
     }
 }
 
@@ -119,16 +127,18 @@ private extension FHKHomeScreenVM {
     }
     
     func fetchGoalMember(isRefresh: Bool) async {
-        viewState.goalMemberState = .skeleton
+        viewState.goalsState = .skeleton
         do {
-            let goalMember = try await fhkGoalsRepository.fetchGoalMemberFamily(viewState.parentEmail, isRefresh)
-            goalMemberList = goalMember
-            viewState.goalMemberState = .loaded
+            let goals = try await fhkGoalsRepository.getGoals(isRefresh)
+            goalList = goals
+            viewState.goalsState = .loaded
         } catch {
-            viewState.goalMemberState = .error(viewState.titleGoalUnavailable)
+            viewState.goalsState = .error(viewState.titleGoalUnavailable)
             showNotificationError(msn: viewState.msnErrorFetchGoalList)
         }
     }
+    
+    
     
     func fetchMenuBotomHome() async {
         let menus = fhkConfiguration.menuHomeItems()

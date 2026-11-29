@@ -47,7 +47,7 @@ extension RoutesDestination {
             FHKRegisterMembersScreen()
             
         case .memberDetail(let memberID, let myGoals, let rewardPending):
-            let goalsMember = myGoals.value(as: [FHKGoalMemberEntity].self) ?? []
+            let goalsMember = myGoals.value(as: [FHKGoalEntity].self) ?? []
             let rewards = rewardPending.value(as: [FHKRewardCollectedEntity].self) ?? []
             FHKMemberDetailScreen(memberID, myGoals: goalsMember, myRewardPending: rewards)
             

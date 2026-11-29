@@ -12,19 +12,22 @@ import FLibInjections
 public struct FHKGoalRepository: Sendable {
     
     public var createGoal: @Sendable
-    (FHKGoalEntity) async throws -> Void = { _ in }
-    
-    public var getGoals: @Sendable
-    (String, Bool) async throws -> [FHKGoalEntity] = { _, _ in [] }
-    
-    public var createGoalMember: @Sendable
     (FHKGoalMemberEntity) async throws -> Void = { _ in }
     
+    public var getGoals: @Sendable
+    (Bool) async throws -> [FHKGoalEntity] = { _ in [] }
+    
+    
+    
+    
+    public var createGoalMember: @Sendable
+    (FHKGoalEntity) async throws -> Void = { _ in }
+    
     public var fetchGoalMember: @Sendable
-    (UUID, Bool) async throws -> [FHKGoalMemberEntity] = { _, _ in [] }
+    (UUID, Bool) async throws -> [FHKGoalEntity] = { _, _ in [] }
     
     public var fetchGoalMemberFamily: @Sendable
-    (String, Bool) async throws -> [FHKGoalMemberEntity] = { _, _ in [] }
+    (Bool) async throws -> [FHKGoalEntity] = { _ in [] }
     
     public var clearCache: @Sendable
     () async -> Void = { }
@@ -54,18 +57,18 @@ extension FHKGoalRepository {
         
         repository.clearCache = {}
         
-        repository.getGoals = { _, _ in
+        repository.getGoals = { _ in
             FHKGoalEntity.previewItem(count)
         }
         
         repository.createGoalMember = { _ in }
         
         repository.fetchGoalMember = { memberId, isForceRefresh in
-            FHKGoalMemberEntity.previewItem(count)
+            FHKGoalEntity.previewItem(count)
         }
         
-        repository.fetchGoalMemberFamily = { emailParent, isForceRefresh in
-            FHKGoalMemberEntity.previewItem(count)
+        repository.fetchGoalMemberFamily = { isForceRefresh in
+            FHKGoalEntity.previewItem(count)
         }
         
         repository.clearCache = {}
@@ -74,17 +77,12 @@ extension FHKGoalRepository {
     }
 }
 
-public extension FHKGoalMemberEntity {
+public extension FHKGoalEntity {
     static func previewItem(_ count: Int) -> [Self] {
-        var previewItems = [FHKGoalMemberEntity]()
+        var previewItems = [FHKGoalEntity]()
         
-        for i in 1...count {
-            let item = FHKGoalMemberEntity(goalId: i,
-                                           memberId: UUID.init(),
-                                           nameGoal: "PSP5 \(i)",
-                                           rewardsSystemType: "coins",
-                                           rewardsSystemValue: 45,
-                                           parentEmail: "parent@domain.com")
+        for _ in 1...count {
+            let item = FHKGoalEntity.previewItem
             
             previewItems.append(item)
         }

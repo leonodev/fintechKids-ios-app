@@ -70,6 +70,6 @@ public struct FHKGoalListViewState {
     }
     
     public var goalListState: State = .empty
-    public var goalList: [FHKGoalEntity] = []
+    public var goalList: [FHKGoalMemberEntity] = []
 }
 

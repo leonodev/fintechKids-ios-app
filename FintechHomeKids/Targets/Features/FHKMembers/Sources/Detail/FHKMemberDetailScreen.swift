@@ -16,11 +16,11 @@ public struct FHKMemberDetailScreen: View {
     @State private var selectedMenuTabBarIndex = 0
     @Router private var router: NavigationRouter<RoutesDestination>
     private var memberID: UUID
-    private var myGoals: [FHKGoalMemberEntity]
+    private var myGoals: [FHKGoalEntity]
     private var myRewardPending: [FHKRewardCollectedEntity]
     
     public init(_ memberID: UUID,
-                myGoals: [FHKGoalMemberEntity] = [],
+                myGoals: [FHKGoalEntity] = [],
                 myRewardPending: [FHKRewardCollectedEntity] = []) {
         self._viewModel = State(initialValue: FHKMemberDetailScreenVM())
         self.memberID = memberID
@@ -183,7 +183,7 @@ public struct FHKMemberDetailScreen: View {
                             state: .loaded,
                             current: Double(goal.accumulatedValue),
                             total: Double(goal.rewardsSystemValue),
-                            title: goal.nameGoal,
+                            title: goal.name,
                             workType: "Hours"
                         )
                         .padding(.horizontal, FHKSpace.space16)
@@ -236,7 +236,7 @@ public struct FHKMemberDetailScreen: View {
 #Preview("Design / Isolated UI") {
     FHKPreview {
         FHKMemberDetailScreen(UUID(),
-                              myGoals: FHKGoalMemberEntity.previewItem(2),
+                              myGoals: FHKGoalEntity.previewItem(2),
                               myRewardPending: FHKRewardCollectedEntity.previewItem(2))
             .withPreviewRouter()
     }

@@ -17,6 +17,7 @@ import FLibUtils
 public class FHKHomeViewState {
     var options: [FloatMenu.Option]
     var menuTabBarItems: [FHKMenuTabBar.Item] = []
+    var isContentDataFamilyEmpty: Bool = false
 
     public var errorNameMember: String {
         "error_name_member".localized.capitalizingFirstLetter()
@@ -67,6 +68,10 @@ public class FHKHomeViewState {
         return "\(title): \(String(nameFamily).capitalizingFirstLetter())"
     }
     
+    public var msnHomeEmptyCreateHint: String {
+        "home_empty_create_hint".localized.capitalizingFirstLetter()
+    }
+    
     public var parentEmail: String {
         inject.fhkConfiguration.parentMail() ?? ""
     }
@@ -80,7 +85,7 @@ public class FHKHomeViewState {
     // Independent states by component
     public var familyState: FHKComponentStateType = .skeleton
     public var rewardsState: FHKComponentStateType = .skeleton
-    public var goalMemberState: FHKComponentStateType = .skeleton
+    public var goalsState: FHKComponentStateType = .skeleton
 
     init() {
         options = [

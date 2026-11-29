@@ -40,6 +40,11 @@ public struct FHKHomeScreen: View {
                         
                         /// section goals list
                         goalMemberFamilyView
+                        
+                        // validate without data
+                        if viewModel.viewState.isContentDataFamilyEmpty {
+                            contentDataFamilyEmptyView
+                        }
                     }
                     .refreshable {
                         loadAllInformation(isForce: true)
@@ -68,11 +73,13 @@ public struct FHKHomeScreen: View {
     
     private func loadAllInformation(isForce: Bool) {
         Task {
-            async let fetchMembers: () = viewModel.action(.fetchMemberFamily(force: isForce))
+            async let fetchMembers: () = viewModel.action(.fetchMembers(force: isForce))
             async let fetchRewards: () = viewModel.action(.fetchRewardsCollected(force: isForce))
-            async let fetchGoalMembers: () = viewModel.action(.fetchMemberGoals(force: isForce))
+            async let fetchGoals: () = viewModel.action(.fetchGoals(force: isForce))
             async let fetchItemMenu: () = viewModel.action(.fetchInformationMenu)
-            await _ = (fetchMembers, fetchRewards, fetchGoalMembers, fetchItemMenu)
+            await _ = (fetchMembers, fetchRewards, fetchGoals, fetchItemMenu)
+            
+            await viewModel.isContentDataFamilyEmpty()
         }
     }
     
@@ -152,32 +159,32 @@ public struct FHKHomeScreen: View {
     
     var goalMemberFamilyView: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("\(viewModel.viewState.msnGoalsInCurse) (\(viewModel.goalMemberList.count))")
+            Text("\(viewModel.viewState.msnGoalsInCurse) (\(viewModel.goalList.count))")
                 .font(.PangramSans.slimSemiboldItalic(FHKSize.size20))
                 .padding(.leading, FHKSpace.space08)
                 .padding(.top, FHKSpace.space32)
                 .colorDegradeStyle(startColor: FHKColor.wine,
                                    endColor: FHKColor.indigo.opacity(0.8))
-                .isHidden(viewModel.goalMemberList.isEmpty)
+                .isHidden(viewModel.goalList.isEmpty)
                      
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: FHKSpace.space16) {
-                    switch viewModel.viewState.goalMemberState {
+                    switch viewModel.viewState.goalsState {
                         
                     case .skeleton:
                         GoalCardView.skeletons(count: 3)
                         
                     case .loaded, .disabled:
-                        ForEach(viewModel.goalMemberList) { goal in
+                        ForEach(viewModel.goalList) { goal in
                             GoalCardView(id: goal.goalId,
-                                            state: viewModel.viewState.goalMemberState,
+                                            state: viewModel.viewState.goalsState,
                                             current: Double(goal.accumulatedValue),
                                             total: Double(goal.rewardsSystemValue),
-                                            title: goal.nameGoal.uppercased(),
+                                            title: goal.name.uppercased(),
                                             workType: goal.rewardsSystemType,
                                             action: { _ in
                             })
-                            .isHidden(viewModel.goalMemberList.isEmpty)
+                            .isHidden(viewModel.goalList.isEmpty)
                         }
                         
                     case .error:
@@ -188,6 +195,39 @@ public struct FHKHomeScreen: View {
             .frame(height: FHKSize.size180)
             .padding(.horizontal, FHKSpace.space08)
         }
+    }
+    
+    var contentDataFamilyEmptyView: some View {
+        VStack(spacing: FHKSpace.space24) {
+            Spacer()
+            VStack(spacing: FHKSpace.space16) {
+                Image(systemName: "figure.2.and.child.holdinghands")
+                    .font(.system(size: 40, weight: .medium))
+                    .foregroundStyle(Color.gray.opacity(0.55))
+                    .padding(.bottom, FHKSpace.space16)
+                
+                VStack(spacing: FHKSpace.space08) {
+                    Text(viewModel.viewState.msnHomeEmptyCreateHint)
+                        .font(.subheadline) // o .font(.PangramSans.regular(15))
+                        .foregroundStyle(Color.secondary)
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(FHKSpace.space04)
+                }
+            }
+            .padding(.horizontal, FHKSpace.space24)
+            .padding(.vertical, FHKSpace.space28)
+            
+            VStack(spacing: FHKSpace.space08) {
+                Image(systemName: "chevron.down")
+                    .font(.PangramSans.bold(FHKSize.size14))
+                    .foregroundStyle(Color.gray.opacity(0.4))
+                Image(systemName: "chevron.down")
+                    .font(.PangramSans.bold(FHKSize.size14))
+                    .foregroundStyle(Color.gray.opacity(0.25))
+            }
+            Spacer()
+        }
+        .padding(.bottom, FHKSpace.space24)
     }
     
     var botomBarView: some View {

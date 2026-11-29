@@ -58,7 +58,7 @@ final class FHKRewardCollectScreenVM: FHKCore.ViewModel {
         case updateCoinsBalance(balance: FHKBalanceKidsCoinsEntity)
         case updateTimeBalance(balance: FHKBalanceTimeEntity)
         case collectSendTicketGold(ticket: FHKGoldenTicketParamsEntity)
-        case upsertMemberGoal(goalMember: FHKGoalMemberEntity)
+        case upsertMemberGoal(goalMember: FHKGoalEntity)
         case proccessRemainingBalance(FHKBalanceRemainingEntity)
     }
     
@@ -98,26 +98,31 @@ final class FHKRewardCollectScreenVM: FHKCore.ViewModel {
         }
     }
     
-    func getGoalMemberEntity(goal: FHKGoalEntity, member: FHKFamilyMemberEntity, collect: FHKRewardReceivedEntity) -> FHKGoalMemberEntity? {
+    func getGoalMemberEntity(goal: FHKGoalMemberEntity, member: FHKFamilyMemberEntity, collect: FHKRewardReceivedEntity) -> FHKGoalEntity? {
         guard let emailParent = fhkConfiguration.parentMail(), let goalID = goal.id else {
             displayNotification(message: viewState.msnCreateGoalMemberDataUncompleted)
             return nil
         }
         
-        return FHKGoalMemberEntity(goalId: goalID,
-                                   memberId: member.identificationUUID,
-                                   nameGoal: goal.name,
-                                   taskWinnedValue: getAccumulatedValue(goal: goal, collectReward: collect),
-                                   rewardsSystemType: goal.measureType,
-                                   rewardsSystemValue: goal.value,
-                                   parentEmail: emailParent)
+        return FHKGoalEntity(id: 0,
+                             createdAt: "",
+                             goalId:1,
+                             memberId: UUID(),
+                             rewardsSystemType: "",
+                             rewardsSystemValue: 3,
+                             accumulatedValue: 4,
+                             parentEmail: "",
+                             name: "",
+                             parentId: 5,
+                             updatedAt: "String"
+        )
     }
 }
 
 private extension FHKRewardCollectScreenVM {
     
     // get value by send to member goal
-    func getAccumulatedValue(goal: FHKGoalEntity, collectReward: FHKRewardReceivedEntity) -> Int {
+    func getAccumulatedValue(goal: FHKGoalMemberEntity, collectReward: FHKRewardReceivedEntity) -> Int {
         let valueTask = viewState.getValueTask(type: collectReward.rewardType, task: collectReward.task)
         
         if valueTask >= goal.value {
@@ -128,20 +133,15 @@ private extension FHKRewardCollectScreenVM {
     }
     
     func fetchGoalList(force: Bool) async {
-        do {
-            guard let emailParent = fhkConfiguration.parentMail() else {
-                viewState.collectState = .finish(result: .error)
-                return
-            }
-            
-            viewState.collectState = .loading
-            let goalList = try await fhkGoalsRepository.getGoals(emailParent, force)
-            viewState.goalList = goalList
-            viewState.collectState = .loaded
-        } catch {
-            informateError(FHKRewardError.fetchListGoalFailed)
-            viewState.collectState = .finish(result: .error)
-        }
+//        do {
+//            viewState.collectState = .loading
+//            let goalList = try await fhkGoalsRepository.getGoals(force)
+//            viewState.goalList = goalList
+//            viewState.collectState = .loaded
+//        } catch {
+//            informateError(FHKRewardError.fetchListGoalFailed)
+//            viewState.collectState = .finish(result: .error)
+//        }
     }
     
     func fetchGoalMember(memberId: UUID, force: Bool) async {
@@ -203,7 +203,7 @@ private extension FHKRewardCollectScreenVM {
 private extension FHKRewardCollectScreenVM {
     
     func filterGoals(model: FHKRewardReceivedEntity) async {
-        var goalFiltered: [FHKGoalEntity] = []
+        var goalFiltered: [FHKGoalMemberEntity] = []
         viewState.goalList = viewState.goalList
         
         if model.rewardType == .coins {
@@ -253,7 +253,7 @@ private extension FHKRewardCollectScreenVM {
         }
     }
     
-    func upsertMemberGoal(goalMember: FHKGoalMemberEntity) async {
+    func upsertMemberGoal(goalMember: FHKGoalEntity) async {
         viewState.collectState = .loading
         
         do {
@@ -299,14 +299,14 @@ private extension FHKRewardCollectScreenVM {
     }
 }
 
-extension Array where Element == FHKGoalEntity {
-    func filteredGoalsWithCoins(lessThan min: Int) -> [FHKGoalEntity] {
+extension Array where Element == FHKGoalMemberEntity {
+    func filteredGoalsWithCoins(lessThan min: Int) -> [FHKGoalMemberEntity] {
         self.filter { $0.measureType == FHKWorkType.coins.value /*&& $0.value >= min*/ }
     }
 }
 
-extension Array where Element == FHKGoalEntity {
-    func filteredGoalsWithTime(lessThan limit: Int) -> [FHKGoalEntity] {
+extension Array where Element == FHKGoalMemberEntity {
+    func filteredGoalsWithTime(lessThan limit: Int) -> [FHKGoalMemberEntity] {
         self.filter { $0.measureType.isTimeUnit /*&& limit >=  $0.value*/ }
     }
 }

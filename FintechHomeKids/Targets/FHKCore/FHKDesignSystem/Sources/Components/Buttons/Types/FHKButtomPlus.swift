@@ -22,7 +22,7 @@ public struct FHKButtomPlus: View {
         ZStack {
             Circle()
                 .foregroundColor(.indigo)
-                .frame(width: FHKSize.size72, height: FHKSize.size72)
+                .frame(width: FHKSize.size56, height: FHKSize.size56)
                 .shadow(radius: 5)
             
             Image(systemName: "plus")

@@ -74,7 +74,7 @@ private extension FHKGoalCreateScreenVM {
             }
             
             viewState.goalState = .loading
-            let goal = FHKGoalEntity(expirationDate: goalValue.futureDateString(unit: durationType),
+            let goal = FHKGoalMemberEntity(expirationDate: goalValue.futureDateString(unit: durationType),
                                   name: viewState.goalName.uppercased(),
                                   emailParent: emailParent,
                                   value: goalValue,
@@ -96,7 +96,7 @@ private extension FHKGoalCreateScreenVM {
             }
             
             viewState.goalState = .loading
-            let goal = FHKGoalEntity(expirationDate: Date().ISO8601Format(),
+            let goal = FHKGoalMemberEntity(expirationDate: Date().ISO8601Format(),
                                   name: viewState.goalName.capitalizingFirstLetter(),
                                   emailParent: emailParent,
                                   value: goalValue,
