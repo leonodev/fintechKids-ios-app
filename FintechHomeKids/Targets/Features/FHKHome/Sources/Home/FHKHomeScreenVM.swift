@@ -39,7 +39,7 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
     
     
     // Other Properties
-    public var familyMembersList: [FHKMemberEntity] = []
+    public var familyMembersList: [FHKFamilyMemberEntity] = []
     public var rewardsCollectedList: [FHKRewardCollectedEntity] = []
     public var goalMemberList: [FHKGoalMemberEntity] = []
     
@@ -51,16 +51,6 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
         case fetchRewardsCollected(force: Bool = false)
         case fetchMemberGoals(force: Bool = false)
         case fetchInformationMenu
-    }
-    
-    func getParentMail() async {
-        let email = await fhkHomeRepository.getParentMail()
-        viewState.parentEmail = email
-    }
-    
-    func getFamilyName() async {
-        let familyName = await fhkHomeRepository.getFamilyName()
-        viewState.nameFamily = familyName
     }
     
     @MainActor
@@ -80,16 +70,16 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
         }
     }
     
-    func getNameMember(member: FHKMemberEntity) -> String {
+    func getNameMember(member: FHKFamilyMemberEntity) -> String {
         member.memberName
     }
     
-    func getAvatarMember(member: FHKMemberEntity) -> String {
+    func getAvatarMember(member: FHKFamilyMemberEntity) -> String {
         member.avatarName
     }
     
-    func getId(member: FHKMemberEntity) -> UUID {
-        member.id
+    func getId(member: FHKFamilyMemberEntity) -> UUID {
+        member.identificationUUID
     }
     
     func getListGoalForMember(memberId: UUID) -> [FHKGoalMemberEntity] {
@@ -97,64 +87,46 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
     }
     
     func getListRewardForMember(memberId: UUID) -> [FHKRewardCollectedEntity] {
-        rewardsCollectedList.filter {$0.member.id == memberId}
+        rewardsCollectedList.filter {$0.member.identificationUUID == memberId}
     }
 }
 
 private extension FHKHomeScreenVM {
     
-    func fetchGoalMember(isRefresh: Bool) async {
-        viewState.goalMemberState = .skeleton
+    func fetchMemberFamily(isRefresh: Bool) async {
+        viewState.familyState = .skeleton
+        
         do {
-            guard let email = viewState.parentEmail else {
-                showNotificationError(msn: viewState.errorRecoveryInfoUser)
-                viewState.rewardsState = .defaultDataError
-                return
-            }
-
-            let goalMember = try await fhkGoalsRepository.fetchGoalMemberFamily(email, isRefresh)
-            goalMemberList = goalMember
-            viewState.goalMemberState = .loaded
+            let members = try await fhkHomeRepository.fetchMembers(isRefresh)
+            familyMembersList = members
+            viewState.familyState = .loaded
         } catch {
-            viewState.goalMemberState = .defaultDataError
-            showNotificationError(msn: viewState.msnErrorFetchGoalList)
+            viewState.familyState = .error(viewState.titleMembersUnavailable)
+            showNotificationError(msn: viewState.errorFetchMembers)
         }
     }
     
     func fetchRewardsCollected(isRefresh: Bool) async {
         viewState.rewardsState = .skeleton
         do {
-            guard let email = viewState.parentEmail else {
-                showNotificationError(msn: viewState.errorRecoveryInfoUser)
-                viewState.rewardsState = .defaultDataError
-                return
-            }
-
-            let rewardsCollected = try await fhkHomeRepository.fetchRewardCollected(email, isRefresh)
+            let rewardsCollected = try await fhkHomeRepository.fetchRewardCollected(isRefresh)
             rewardsCollectedList = rewardsCollected
             viewState.rewardsState = .loaded
         } catch {
-            viewState.rewardsState = .defaultDataError
+            viewState.rewardsState = .error(viewState.titleRewardsUnavailable)
             showNotificationError(msn: viewState.errorRewardCollect)
         }
     }
     
-    func fetchMemberFamily(isRefresh: Bool) async {
-        viewState.familyState = .skeleton
-        
+    func fetchGoalMember(isRefresh: Bool) async {
+        viewState.goalMemberState = .skeleton
         do {
-            guard let email = viewState.parentEmail else {
-                showNotificationError(msn: viewState.errorRecoveryInfoUser)
-                viewState.familyState = .defaultDataError
-                return
-            }
-
-            let members = try await fhkHomeRepository.fetchMembers(email, isRefresh)
-            familyMembersList = members
-            viewState.familyState = .loaded
+            let goalMember = try await fhkGoalsRepository.fetchGoalMemberFamily(viewState.parentEmail, isRefresh)
+            goalMemberList = goalMember
+            viewState.goalMemberState = .loaded
         } catch {
-            viewState.familyState = .defaultDataError
-            showNotificationError(msn: viewState.errorFetchMembers)
+            viewState.goalMemberState = .error(viewState.titleGoalUnavailable)
+            showNotificationError(msn: viewState.msnErrorFetchGoalList)
         }
     }
     

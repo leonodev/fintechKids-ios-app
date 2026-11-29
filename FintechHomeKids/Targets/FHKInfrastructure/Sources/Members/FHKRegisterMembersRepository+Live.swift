@@ -15,20 +15,20 @@ public extension FHKRegisterMembersRepository {
     
     static func live(supabaseClient: SupabaseClient) -> Self {
         var repository = Self()
-        let supabaseMembers = FHKSupabaseMembers(supabaseClient: supabaseClient)
-        let config = inject.fhkConfiguration
-        
-        repository.registerMembers = { members in
-            try await supabaseMembers.addMembers(members: members)
-        }
-        
-        repository.getParentMail = {
-            config.parentMail()
-        }
-        
-        repository.getFamilyName = {
-            config.familyName()
-        }
+//        let supabaseMembers = FHKSupabaseMembers(supabaseClient: supabaseClient)
+//        let config = inject.fhkConfiguration
+//        
+//        repository.registerMembers = { members in
+//            try await supabaseMembers.addMembers(members: members)
+//        }
+//        
+//        repository.getParentMail = {
+//            config.parentMail()
+//        }
+//        
+//        repository.getFamilyName = {
+//            config.familyName()
+//        }
         
         return repository
     }

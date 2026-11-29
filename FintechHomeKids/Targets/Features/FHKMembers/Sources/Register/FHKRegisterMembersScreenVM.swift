@@ -29,7 +29,7 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
     }
     
     // Other Properties
-    public var familyMembers: [FHKMemberEntity] = []
+    public var familyMembers: [FHKFamilyMemberEntity] = []
     public var isEnableBtnRegisterMember: Bool {
         !familyMembers.isEmpty
     }
@@ -38,7 +38,7 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
         case newMember
         case clearInfomember(avatarName: String)
         case registerMembers
-        case removeMember(member: FHKMemberEntity)
+        case removeMember(member: FHKFamilyMemberEntity)
     }
     
     func action(_ action: Action) async {
@@ -78,10 +78,16 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
     
     
     func preparateNewMember(emailParent: String, familyName: String) {
-        let newMember = FHKMemberEntity(emailParent: emailParent,
-                                     memberName: viewState.memberNewName,
-                                     familyName: familyName,
-                                     avatarName: viewState.selectedAvatarName)
+        let newMember = FHKFamilyMemberEntity(id: 0,
+                                              identificationUUID: UUID(),
+                                              emailParent: emailParent,
+                                              familyName: familyName,
+                                              memberName: viewState.memberNewName,
+                                              avatarName: viewState.selectedAvatarName,
+                                              parentId: 0,
+                                              createdAt: Date().toUTC,
+                                              updatedAt: Date().toUTC)
+
         familyMembers.append(newMember)
     }
     
@@ -107,19 +113,19 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
     }
     
     @MainActor
-    func removeMember(_ member: FHKMemberEntity) async {
+    func removeMember(_ member: FHKFamilyMemberEntity) async {
         familyMembers.removeAll(where: { $0.id == member.id })
     }
     
-    func getNameMember(member: FHKMemberEntity) -> String {
+    func getNameMember(member: FHKFamilyMemberEntity) -> String {
         member.memberName
     }
     
-    func getAvatarMember(member: FHKMemberEntity) -> String {
+    func getAvatarMember(member: FHKFamilyMemberEntity) -> String {
         member.avatarName
     }
     
-    func getIconName(member: FHKMemberEntity) -> String {
+    func getIconName(member: FHKFamilyMemberEntity) -> String {
         member.iconName
     }
     

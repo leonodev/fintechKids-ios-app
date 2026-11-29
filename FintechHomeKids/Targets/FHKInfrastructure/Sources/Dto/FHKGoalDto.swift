@@ -34,7 +34,7 @@ extension FHKGoalDto: MappeableToDomain {
     }
 }
 
-extension FHKGoalEntity: MappeableToSupabase {
+extension FHKGoalEntity {
     public func toDto() throws -> FHKGoalDto {
         return FHKGoalDto(id: self.id,
                           date_expiration: self.expirationDate,
@@ -47,7 +47,7 @@ extension FHKGoalEntity: MappeableToSupabase {
     }
 }
 
-extension FHKGoalMemberEntity: MappeableToSupabase {
+extension FHKGoalMemberEntity {
     public func toDto() throws -> FHKGoalMemberDto {
         return FHKGoalMemberDto(goal_id: self.goalId,
                              member_id: self.memberId,

@@ -288,7 +288,7 @@ internal struct NewMemberContentView: View {
             FHKRegisterMembersScreen(viewModel: vm)
                 .onAppear {
                     vm.familyMembers = [
-                        FHKMemberEntity.previewItem
+                        FHKFamilyMemberEntity.previewItem
                     ]
                 }
         }

@@ -98,14 +98,14 @@ final class FHKRewardCollectScreenVM: FHKCore.ViewModel {
         }
     }
     
-    func getGoalMemberEntity(goal: FHKGoalEntity, member: FHKMemberEntity, collect: FHKRewardReceivedEntity) -> FHKGoalMemberEntity? {
+    func getGoalMemberEntity(goal: FHKGoalEntity, member: FHKFamilyMemberEntity, collect: FHKRewardReceivedEntity) -> FHKGoalMemberEntity? {
         guard let emailParent = fhkConfiguration.parentMail(), let goalID = goal.id else {
             displayNotification(message: viewState.msnCreateGoalMemberDataUncompleted)
             return nil
         }
         
         return FHKGoalMemberEntity(goalId: goalID,
-                                   memberId: member.id,
+                                   memberId: member.identificationUUID,
                                    nameGoal: goal.name,
                                    taskWinnedValue: getAccumulatedValue(goal: goal, collectReward: collect),
                                    rewardsSystemType: goal.measureType,

@@ -31,7 +31,7 @@ extension FHKRewardDto: MappeableToDomain {
     }
 }
 
-extension FHKRewardEntity: MappeableToSupabase {
+extension FHKRewardEntity {
     public func toDto() throws -> FHKRewardDto {
         return FHKRewardDto(
             id: self.id,

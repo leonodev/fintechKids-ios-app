@@ -68,8 +68,6 @@ public struct FHKHomeScreen: View {
     
     private func loadAllInformation(isForce: Bool) {
         Task {
-            await viewModel.getParentMail()
-            await viewModel.getFamilyName()
             async let fetchMembers: () = viewModel.action(.fetchMemberFamily(force: isForce))
             async let fetchRewards: () = viewModel.action(.fetchRewardsCollected(force: isForce))
             async let fetchGoalMembers: () = viewModel.action(.fetchMemberGoals(force: isForce))
@@ -86,7 +84,7 @@ public struct FHKHomeScreen: View {
             
             Spacer()
             
-            AvatarView(name: viewModel.viewState.parentEmail ?? "--", size: FHKSize.size48)
+            AvatarView(name: viewModel.viewState.parentEmail, size: FHKSize.size48)
                 .onTapGesture {
                     router.navigate(to: .profile)
                 }
@@ -110,7 +108,7 @@ public struct FHKHomeScreen: View {
                         }
                         
                     case .error:
-                        FHKMemberItem(state: .defaultDataError)
+                        FHKMemberItem(state: .error(viewModel.viewState.titleMembersUnavailable))
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -142,7 +140,8 @@ public struct FHKHomeScreen: View {
                         }
                         
                     case .error:
-                        FHKRewardCollectCard(state: .defaultDataError, style: .glass)
+                        FHKRewardCollectCard(state: .error(viewModel.viewState.titleRewardsUnavailable),
+                                             style: .glass)
                     }
                 }
             }
@@ -182,7 +181,7 @@ public struct FHKHomeScreen: View {
                         }
                         
                     case .error:
-                        GoalCardView.error(msn: viewModel.viewState.titleDataUnavailable)
+                        GoalCardView.error(msn: viewModel.viewState.titleGoalUnavailable)
                     }
                 }
             }
@@ -232,7 +231,7 @@ public struct FHKHomeScreen: View {
 
 private extension FHKHomeScreen {
     
-    func getMemberLoaded(member: FHKMemberEntity) -> FHKMemberItem {
+    func getMemberLoaded(member: FHKFamilyMemberEntity) -> FHKMemberItem {
         FHKMemberItem(id: viewModel.getId(member: member),
                       avatarName: viewModel.getAvatarMember(member: member),
                       nameMember: viewModel.getNameMember(member: member),
@@ -241,10 +240,10 @@ private extension FHKHomeScreen {
                         avatarName: viewModel.getAvatarMember(member: member)
                       ),
                       action: { _ in
-            let myGoals = viewModel.getListGoalForMember(memberId: member.id)
-            router.navigate(to: .memberDetail(member.id,
+            let myGoals = viewModel.getListGoalForMember(memberId: member.identificationUUID)
+            router.navigate(to: .memberDetail(member.identificationUUID,
                                               myGoals: myGoals.asPayload,
-                                              rewards: viewModel.getListRewardForMember(memberId: member.id).asPayload))
+                                              rewards: viewModel.getListRewardForMember(memberId: member.identificationUUID).asPayload))
         })
         
     }
@@ -255,7 +254,7 @@ private extension FHKHomeScreen {
                              id: ticket.id,
                              memberName: ticket.member.memberName,
                              avatarName: ticket.member.avatarName,
-                             taskName: ticket.nameTask,
+                             taskName: ticket.taskName,
                              rewardName: ticket.nameReward,
                              titleBtnPay: viewModel.viewState.titleBtnPay)
     }

@@ -18,9 +18,9 @@ public struct FHKRewardCollectScreen: View {
     @State private var selectedGoalID: Int?
     
     let collectEntity: FHKRewardReceivedEntity
-    let memberEntity: FHKMemberEntity
+    let memberEntity: FHKFamilyMemberEntity
     
-    public init(collectEntity: FHKRewardReceivedEntity, memberEntity: FHKMemberEntity) {
+    public init(collectEntity: FHKRewardReceivedEntity, memberEntity: FHKFamilyMemberEntity) {
         self.collectEntity = collectEntity
         self.memberEntity = memberEntity
         self._viewModel = State(initialValue: FHKRewardCollectScreenVM())
@@ -57,9 +57,9 @@ public struct FHKRewardCollectScreen: View {
         }
         .onAppear {
             Task {
-                async let fetchBalance: () = viewModel.action(.fetchBalance(memberId: memberEntity.id))
+                async let fetchBalance: () = viewModel.action(.fetchBalance(memberId: memberEntity.identificationUUID))
                 async let fetchGoals: () = viewModel.action(.fetchGoals(force: false))
-                async let fetchGoalsMember: () = viewModel.action(.fetchMemberGoals(memberId: memberEntity.id, force: false))
+                async let fetchGoalsMember: () = viewModel.action(.fetchMemberGoals(memberId: memberEntity.identificationUUID, force: false))
                 async let fetchRewards: () = viewModel.action(.fetchRewards(force: false))
                 await _ = (fetchBalance, fetchGoals, fetchGoalsMember, fetchRewards)
             }
@@ -121,11 +121,11 @@ public struct FHKRewardCollectScreen: View {
             Task {
                 switch collectEntity.rewardType {
                 case .coins:
-                    let balanceWithKidsCoins = FHKBalanceKidsCoinsEntity(memberId: memberEntity.id, coinsObtained: collectEntity.task.coinsGranted)
+                    let balanceWithKidsCoins = FHKBalanceKidsCoinsEntity(memberId: memberEntity.identificationUUID, coinsObtained: collectEntity.task.coinsGranted)
                     await viewModel.action(.updateCoinsBalance(balance: balanceWithKidsCoins))
                     
                 case .time:
-                    let balanceWithTime = FHKBalanceTimeEntity(memberId: memberEntity.id, timeObtained: collectEntity.task.timeGranted)
+                    let balanceWithTime = FHKBalanceTimeEntity(memberId: memberEntity.identificationUUID, timeObtained: collectEntity.task.timeGranted)
                     await viewModel.action(.updateTimeBalance(balance: balanceWithTime))
                 }
             }
@@ -174,7 +174,7 @@ public struct FHKRewardCollectScreen: View {
                                                                                                  collect: collectEntity) else { return }
                                             await viewModel.action(.upsertMemberGoal(goalMember: goalMember))
                                             
-                                            let remainingBalance = FHKBalanceRemainingEntity(memberId: memberEntity.id,
+                                            let remainingBalance = FHKBalanceRemainingEntity(memberId: memberEntity.identificationUUID,
                                                                                           collectReward: collectEntity,
                                                                                           goal: goal)
                                             await viewModel.action(.proccessRemainingBalance(remainingBalance))
@@ -401,7 +401,7 @@ public struct FHKRewardCollectScreen: View {
                             taskDescription: collectEntity.task.name,
                             reward: item.name,
                             emailTo: viewModel.parentMail ?? "",
-                            memberId: memberEntity.id,
+                            memberId: memberEntity.identificationUUID,
                             claimedValue: collectValue
                         )
                         viewModel.fhkModal.dismiss()
@@ -470,7 +470,7 @@ public struct FHKRewardCollectScreen: View {
 #Preview("Design / Isolated UI") {
     FHKPreview {
         FHKRewardCollectScreen(collectEntity: FHKRewardReceivedEntity.previewItemCoinAsignedToGoal,
-                               memberEntity: FHKMemberEntity.previewItem)
+                               memberEntity: FHKFamilyMemberEntity.previewItem)
             .withPreviewRouter()
     }
 }

@@ -13,10 +13,10 @@ import FHKDomain
 public struct FHKTasksScreen: View {
     @State private var viewModel: FHKTasksScreenVM
     @Router private var router: NavigationRouter<RoutesDestination>
-    var member: FHKMemberEntity?
+    var member: FHKFamilyMemberEntity?
     var isFromChildSelection: Bool
     
-    public init(member: FHKMemberEntity?, isFromChildSelection: Bool) {
+    public init(member: FHKFamilyMemberEntity?, isFromChildSelection: Bool) {
         self._viewModel = State(initialValue: FHKTasksScreenVM())
         self.member = member
         self.isFromChildSelection = isFromChildSelection
@@ -200,7 +200,7 @@ public struct FHKTasksScreen: View {
 // Para ver unicamente la pantalla
 #Preview("Design / Children UI") {
     FHKPreview {
-        FHKTasksScreen(member: FHKMemberEntity.previewItem,
+        FHKTasksScreen(member: FHKFamilyMemberEntity.previewItem,
                        isFromChildSelection: true)
             .withPreviewRouter()
     }
@@ -208,7 +208,7 @@ public struct FHKTasksScreen: View {
 
 #Preview("Design / Perents UI") {
     FHKPreview {
-        FHKTasksScreen(member: FHKMemberEntity.previewItem,
+        FHKTasksScreen(member: FHKFamilyMemberEntity.previewItem,
                        isFromChildSelection: false)
             .withPreviewRouter()
     }

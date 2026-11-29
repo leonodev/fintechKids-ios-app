@@ -11,31 +11,42 @@ import FHKCore
 public struct FHKRewardCollectedEntity: DomainModelProtocol {
     public let id: Int
     public let createdDate: String
-    public let member: FHKMemberEntity
+    public let updatedAt: String
+    public let rewardId: Int
+    public let member: FHKFamilyMemberEntity
     public let parentEmail: String
+    public let parentId: Int
     public let nameReward: String
     public let claimedValue: String
     public let state: String
-    public let nameTask: String
+    public let taskId: Int
+    public let taskName: String
    
-    
     public init(id: Int,
                 createdDate: String,
-                member: FHKMemberEntity,
+                updatedAt: String,
+                rewardId: Int,
+                member: FHKFamilyMemberEntity,
                 parentEmail: String,
+                parentId: Int,
                 nameReward: String,
                 claimedValue: String,
                 state: String,
-                nameTask: String
+                taskId: Int,
+                taskName: String
     ) {
         self.id = id
         self.createdDate = createdDate
+        self.updatedAt = updatedAt
+        self.rewardId = rewardId
         self.member = member
         self.parentEmail = parentEmail
+        self.parentId = parentId
         self.nameReward = nameReward
         self.claimedValue = claimedValue
         self.state = state
-        self.nameTask = nameTask
+        self.taskId = taskId
+        self.taskName = taskName
     }
 }
 
@@ -47,12 +58,16 @@ public extension FHKRewardCollectedEntity {
         for i in 1...count {
             let item = FHKRewardCollectedEntity(id: i,
                                                 createdDate: Date().toUTC,
-                                                member: FHKMemberEntity.previewItem,
+                                                updatedAt: Date().toUTC,
+                                                rewardId: 123,
+                                                member: FHKFamilyMemberEntity.previewItem,
                                                 parentEmail: "parent@domain.com",
+                                                parentId: 2,
                                                 nameReward: "Go to Karting \(i)",
                                                 claimedValue: "200 KidsCoins",
                                                 state: "PENDING",
-                                                nameTask: "pass the school term exams")
+                                                taskId: 12,
+                                                taskName: "pass the school term exams")
             previewItems.append(item)
         }
         

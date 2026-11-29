@@ -16,8 +16,9 @@ public extension FHKHomeRepository {
     static var live: Self {
         let cache = HomeLiveCached()
         var repository = Self()
+        let emailParent = inject.fhkConfiguration.parentMail() ?? ""
         
-        repository.fetchMembers = { email, forceRefresh in
+        repository.fetchMembers = { forceRefresh throws(FHKAppError) in
             // first ckeck if exist data in cache
             if let cachedList = await cache.getValidMembersCache(forceRefresh: forceRefresh) {
                 Logger.info("📦 Return Members list cached")
@@ -25,12 +26,18 @@ public extension FHKHomeRepository {
             }
             
             Logger.info("🌐 Getting Members list from backend")
-            let membersList = try await inject.fhkMembers.fetchFamilyMembers(email)
-            await cache.setMembersCache(membersList)
-            return membersList
+            let responseDto: [FHKFamilyMemberResponseDto] = try await FHKAPI.Builder()
+                .setPath(.members)
+                .set(urlParam: "email_parent", value: emailParent)
+                .setMethod(.GET)
+                .build()
+                .execute()
+            
+            await cache.setMembersCache(responseDto.map { $0.toDomain() })
+            return responseDto.map { $0.toDomain() }
         }
         
-        repository.getMemberById = { memberId in
+        repository.getMemberById = { memberId throws(FHKAppError) in
             if let member = await cache.getMember(by: memberId) {
                 Logger.info("📦 Member found in local cache: \(memberId)")
                 return member
@@ -40,7 +47,7 @@ public extension FHKHomeRepository {
             return nil
         }
 
-        repository.fetchRewardCollected = { email, forceRefresh in
+        repository.fetchRewardCollected = { forceRefresh throws(FHKAppError) in
             // first ckeck if exist data in cache
             if let cachedList = await cache.getValidRewardsCache(forceRefresh: forceRefresh) {
                 Logger.info("📦 Return Reward Collected list cached")
@@ -48,17 +55,16 @@ public extension FHKHomeRepository {
             }
             
             Logger.info("🌐 Getting Reward Collected list from backend")
-            let rewardCollectedList =  try await inject.fhkRewards.fetchRewardCollected(email)
-            await cache.setRewardsCache(rewardCollectedList)
-            return rewardCollectedList
-        }
-        
-        repository.getParentMail = {
-            inject.fhkConfiguration.parentMail()
-        }
-        
-        repository.getFamilyName = {
-            inject.fhkConfiguration.familyName()
+            let responseDto: [FHKMemberRewardCollectedResponseDto] = try await FHKAPI.Builder()
+                .setPath(.rewards)
+                .set(urlParam: "email_parent", value: emailParent)
+                .setMethod(.GET)
+                .build()
+                .execute()
+            
+            
+            await cache.setRewardsCache(responseDto.map { $0.toDomain() })
+            return responseDto.map { $0.toDomain() }
         }
         
         return repository
@@ -66,17 +72,17 @@ public extension FHKHomeRepository {
 }
 
 private final actor HomeLiveCached {
-    var membersCache: CachedData<[FHKMemberEntity]>?
+    var membersCache: CachedData<[FHKFamilyMemberEntity]>?
     var rewardCollectedCache: CachedData<[FHKRewardCollectedEntity]>?
     
-    func getValidMembersCache(forceRefresh: Bool) async -> [FHKMemberEntity]? {
+    func getValidMembersCache(forceRefresh: Bool) async -> [FHKFamilyMemberEntity]? {
         guard !forceRefresh, let cache = membersCache, await !cache.isExpired() else {
             return nil
         }
         return cache.content
     }
     
-    func setMembersCache(_ list: [FHKMemberEntity]) {
+    func setMembersCache(_ list: [FHKFamilyMemberEntity]) {
         self.membersCache = CachedData(content: list)
     }
     
@@ -91,7 +97,7 @@ private final actor HomeLiveCached {
         self.rewardCollectedCache = CachedData(content: list)
     }
     
-    func getMember(by id: UUID) -> FHKMemberEntity? {
-        membersCache?.content.first(where: { $0.id == id })
+    func getMember(by identificationUUID: UUID) -> FHKFamilyMemberEntity? {
+        membersCache?.content.first(where: { $0.identificationUUID == identificationUUID })
     }
 }

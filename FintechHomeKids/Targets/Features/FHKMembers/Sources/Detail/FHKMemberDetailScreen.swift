@@ -214,7 +214,7 @@ public struct FHKMemberDetailScreen: View {
 
                         RewardCardView(id: reward.id,
                                        state: .loaded,
-                                       title: reward.nameTask,
+                                       title: reward.taskName,
                                        bgGradient: gradient
                         )
                         .padding(.horizontal, FHKSpace.space08)

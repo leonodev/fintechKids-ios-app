@@ -31,7 +31,7 @@ extension FHKTaskDto: MappeableToDomain {
     }
 }
 
-extension FHKTaskEntity: MappeableToSupabase {
+extension FHKTaskEntity {
     public func toDto() throws -> FHKTaskDto {
         return FHKTaskDto(created_at: self.createdAt,
                           name: self.name,

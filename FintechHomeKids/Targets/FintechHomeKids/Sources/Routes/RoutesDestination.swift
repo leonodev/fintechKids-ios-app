@@ -68,7 +68,7 @@ extension RoutesDestination {
             
         case .collectReward(let collectEntity, let memberEntity):
             if let collect = collectEntity.value(as: FHKRewardReceivedEntity.self),
-               let member = memberEntity.value(as: FHKMemberEntity.self) {
+               let member = memberEntity.value(as: FHKFamilyMemberEntity.self) {
                 
                 FHKRewardCollectScreen(collectEntity: collect,
                                        memberEntity: member)
@@ -84,13 +84,13 @@ extension RoutesDestination {
             }
             
         case .tasks(let memberEntity, let isFromChildSelection):
-            let member = memberEntity?.value(as: FHKMemberEntity.self)
+            let member = memberEntity?.value(as: FHKFamilyMemberEntity.self)
             FHKTasksScreen(member: member, isFromChildSelection: isFromChildSelection)
             
             
         case .startTask(let taskEntity, let memberEntity):
             if let task = taskEntity.value(as: FHKTaskEntity.self),
-                let member = memberEntity.value(as: FHKMemberEntity.self) {
+                let member = memberEntity.value(as: FHKFamilyMemberEntity.self) {
                 FHKTaskStartScreen(task: task, member: member)
             } else {
                 FHKRoutingErrorView()

@@ -73,14 +73,15 @@ public struct SupabaseRewards: Sendable, FHKSupabaseErrorProtocol {
     }
     
     public func fetchRewardCollected(parentEmail: String) async throws -> [FHKRewardCollectedEntity] {
-        let response: [FHKRewardCollectedDto] = try await supabaseClient
-            .from(FHK_SUPABASE_DB.TABLE_REWARDS_COLLECTED.NAME)
-            .select(FHK_SUPABASE_DB.TABLE_REWARDS_COLLECTED.JOIN_FAMILY_MEMBER)
-            .eq(FHK_SUPABASE_DB.TABLE_REWARDS_COLLECTED.COLUMN.parentEmail, value: parentEmail)
-            .order(FHK_SUPABASE_DB.TABLE_REWARDS_COLLECTED.COLUMN.createdAt, ascending: false)
-            .execute()
-            .value
-
-        return try response.toDomain()
+//        let response: [FHKRewardCollectedDto] = try await supabaseClient
+//            .from(FHK_SUPABASE_DB.TABLE_REWARDS_COLLECTED.NAME)
+//            .select(FHK_SUPABASE_DB.TABLE_REWARDS_COLLECTED.JOIN_FAMILY_MEMBER)
+//            .eq(FHK_SUPABASE_DB.TABLE_REWARDS_COLLECTED.COLUMN.parentEmail, value: parentEmail)
+//            .order(FHK_SUPABASE_DB.TABLE_REWARDS_COLLECTED.COLUMN.createdAt, ascending: false)
+//            .execute()
+//            .value
+//
+//        return try response.toDomain()
+        []
     }
 }

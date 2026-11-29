@@ -12,10 +12,10 @@ import FLibInjections
 public struct FHKMembers: Sendable {
     
     public var addMembers:
-    @Sendable([FHKMemberEntity]) async throws -> Void = { _ in }
+    @Sendable([FHKFamilyMemberEntity]) async throws -> Void = { _ in }
     
     public var fetchFamilyMembers:
-    @Sendable(String) async throws -> [FHKMemberEntity] = { _ in []}
+    @Sendable(String) async throws -> [FHKFamilyMemberEntity] = { _ in []}
     
     public var deleteMember:
     @Sendable(UUID) async throws -> Void = { _ in }
@@ -43,9 +43,7 @@ public extension FHKMembers {
         var supabase = Self()
         
         supabase.fetchFamilyMembers = { email in
-            [FHKMemberEntity(emailParent: "parent@domain.com",
-                             memberName: "New Member",
-                             familyName: "Family Dummy")]
+            [FHKFamilyMemberEntity.previewItem]
         }
         
         return supabase

@@ -11,7 +11,7 @@ import FLibInjections
 public struct FHKRegisterMembersRepository: Sendable {
     
     public var registerMembers: @Sendable
-    ([FHKMemberEntity]) async throws -> Void = { _ in }
+    ([FHKFamilyMemberEntity]) async throws -> Void = { _ in }
     
     public var getParentMail: @Sendable
     () async throws -> String? = { nil }

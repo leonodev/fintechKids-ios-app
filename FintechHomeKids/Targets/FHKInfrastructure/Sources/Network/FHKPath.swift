@@ -15,4 +15,6 @@ public enum FHKPath: String, Sendable {
     case login = "/api/v1/auth/login"
     case refreshToken = "/api/v1/auth/refresh"
     case remoteConfig = "/api/v1/remote-config"
+    case members = "/api/v1/family-members"
+    case rewards = "/api/v1/member-rewards"
 }

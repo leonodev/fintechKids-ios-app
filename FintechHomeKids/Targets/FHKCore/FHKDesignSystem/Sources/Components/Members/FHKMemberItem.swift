@@ -101,16 +101,16 @@ private extension FHKMemberItem {
     
     @ViewBuilder
     func errorView(msnError: String) -> some View {
-        VStack(spacing: FHKSpace.space12) {
+        VStack(spacing: FHKSpace.space04) {
             Image(systemName: "person.crop.circle.badge.exclam")
                 .font(.system(size: FHKSize.size48))
                 .foregroundColor(.gray.opacity(0.6))
 
             Text(msnError)
                 .font(.PangramSans.medium(FHKSize.size16))
-                .foregroundColor(.white.opacity(0.4))
+                .foregroundColor(.indigo.opacity(0.6))
         }
-        .frame(width: FHKSize.size80) // Para mantener un ancho similar al avatar
+        .frame(width: FHKSize.size80)
     }
 }
 

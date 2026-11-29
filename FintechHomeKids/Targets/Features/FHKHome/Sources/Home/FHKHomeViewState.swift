@@ -17,15 +17,9 @@ import FLibUtils
 public class FHKHomeViewState {
     var options: [FloatMenu.Option]
     var menuTabBarItems: [FHKMenuTabBar.Item] = []
-    var parentEmail: String?
-    var nameFamily: String?
 
     public var errorNameMember: String {
         "error_name_member".localized.capitalizingFirstLetter()
-    }
-    
-    public var errorRecoveryInfoUser: String {
-        "msn_recovery_info_user_error".localized.capitalizingFirstLetter()
     }
     
     public var errorFetchMembers: String {
@@ -52,8 +46,16 @@ public class FHKHomeViewState {
         "title_pay".localized.uppercased()
     }
     
-    public var titleDataUnavailable: String {
-        "title_data_unavailable".localized.capitalizingFirstLetter()
+    public var titleRewardsUnavailable: String {
+        "rewards_unavailable".localized.capitalizingFirstLetter()
+    }
+    
+    public var titleGoalUnavailable: String {
+        "goals_unavailable".localized.capitalizingFirstLetter()
+    }
+    
+    public var titleMembersUnavailable: String {
+        "members_unavailable".localized.capitalizingFirstLetter()
     }
     
     public var msnGoalsInCurse: String {
@@ -62,7 +64,15 @@ public class FHKHomeViewState {
     
     public var titleNameFamily: String {
         let title = "title_family".localized.capitalizingFirstLetter()
-        return "\(title): \(String(nameFamily ?? "").capitalizingFirstLetter())"
+        return "\(title): \(String(nameFamily).capitalizingFirstLetter())"
+    }
+    
+    public var parentEmail: String {
+        inject.fhkConfiguration.parentMail() ?? ""
+    }
+    
+    public var nameFamily: String {
+        inject.fhkConfiguration.familyName() ?? ""
     }
     
     public var stateItemMemberComponent: ComponentState = .skeleton

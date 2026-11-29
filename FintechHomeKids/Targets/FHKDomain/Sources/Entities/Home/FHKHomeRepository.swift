@@ -7,24 +7,19 @@
 
 import Foundation
 import FLibInjections
+import FHKCore
 
 // MARK: - Contract
 public struct FHKHomeRepository: Sendable {
     
     public var fetchMembers:
-    @Sendable(String, Bool) async throws -> [FHKMemberEntity] = { _, _ in [] }
+    @Sendable(Bool) async throws(FHKAppError) -> [FHKFamilyMemberEntity] = { _ in [] }
     
     public var fetchRewardCollected:
-    @Sendable(String, Bool) async throws -> [FHKRewardCollectedEntity] = { _, _ in [] }
-    
-    public var getParentMail:
-    @Sendable() async -> String? = { nil }
-    
-    public var getFamilyName:
-    @Sendable() async -> String? = { nil }
+    @Sendable(Bool) async throws(FHKAppError) -> [FHKRewardCollectedEntity] = { _ in [] }
     
     public var getMemberById:
-    @Sendable (_ memberId: UUID) async throws -> FHKMemberEntity? = { _ in nil }
+    @Sendable (_ memberId: UUID) async throws(FHKAppError) -> FHKFamilyMemberEntity? = { _ in nil }
     
     public init() {}
 }
@@ -48,26 +43,16 @@ extension FHKHomeRepository {
     static var preview: Self {
         var preview = Self()
         
-        preview.fetchMembers = { _, _ in
-            [FHKMemberEntity.previewItem]
+        preview.fetchMembers = { _ in
+            [FHKFamilyMemberEntity.previewItem]
         }
         
-        preview.fetchRewardCollected = { _, _ in
+        preview.fetchRewardCollected = { _ in
             FHKRewardCollectedEntity.previewItem(2)
         }
         
-        preview.getFamilyName = {
-            "Ocampo"
-        }
-        
-        preview.getParentMail = {
-            "parent@domain.com"
-        }
-        
         preview.getMemberById = { _ in
-            FHKMemberEntity(emailParent: "parent@domain.com",
-                            memberName: "new member",
-                            familyName: "Members Family")
+            FHKFamilyMemberEntity.previewItem
         }
         
         return preview
