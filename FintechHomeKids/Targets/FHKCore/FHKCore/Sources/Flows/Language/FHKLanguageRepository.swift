@@ -9,7 +9,7 @@ import FLibInjections
 
 public struct FHKLanguageRepository: Sendable {
     public var fetchConfig: @Sendable() async -> [String] = { [] }
-    public var changeLanguageApp: @Sendable(String) async -> Void = { _ in }
+    public var changeLanguageApp: @Sendable(String) async throws -> Void = { _ in }
     
     public init() {}
 }

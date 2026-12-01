@@ -271,7 +271,7 @@ public struct FHKHomeScreen: View {
 
 private extension FHKHomeScreen {
     
-    func getMemberLoaded(member: FHKFamilyMemberEntity) -> FHKMemberItem {
+    func getMemberLoaded(member: FHKRegistersMemberEntity) -> FHKMemberItem {
         FHKMemberItem(id: viewModel.getId(member: member),
                       avatarName: viewModel.getAvatarMember(member: member),
                       nameMember: viewModel.getNameMember(member: member),

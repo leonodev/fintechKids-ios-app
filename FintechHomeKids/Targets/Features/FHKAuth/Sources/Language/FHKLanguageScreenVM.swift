@@ -82,7 +82,11 @@ private extension FHKLanguageScreenVM {
     }
     
     private func changeLanguageApp(_ language: String) async {
-        await fhkLanguageRepository.changeLanguageApp(language)
+        do {
+            try await fhkLanguageRepository.changeLanguageApp(language)
+        } catch {
+            informateError(FHKAppError.changeLanguageFailed)
+        }
     }
     
     private func informateError(_ error: some FHKError) {
@@ -90,7 +94,7 @@ private extension FHKLanguageScreenVM {
         if error.isShouldTrack {
             fhkAnalitycs.track(.error(.init(from: error)))
         }
-        
+    
         // We print the full details to the console (Debug)
         Logger.error(error.logMessage)
     }

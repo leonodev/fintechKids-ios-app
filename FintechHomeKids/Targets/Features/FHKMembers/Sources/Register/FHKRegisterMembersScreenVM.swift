@@ -16,7 +16,7 @@ import FLibUtils
 final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
     var viewState: FHKRegisterMembersViewState = .init()
     
-    private var fhkRepository: FHKRegisterMembersRepository {
+    private var fhkRepository: FHKRegisterMemberRepository {
         inject.fhkRegisterMembersRepository
     }
     
@@ -29,7 +29,7 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
     }
     
     // Other Properties
-    public var familyMembers: [FHKFamilyMemberEntity] = []
+    public var familyMembers: [FHKRegisterMemberParams] = []
     public var isEnableBtnRegisterMember: Bool {
         !familyMembers.isEmpty
     }
@@ -38,7 +38,7 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
         case newMember
         case clearInfomember(avatarName: String)
         case registerMembers
-        case removeMember(member: FHKFamilyMemberEntity)
+        case removeMember(member: FHKRegisterMemberParams)
     }
     
     func action(_ action: Action) async {
@@ -60,17 +60,10 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
     
     @MainActor
     func newMember() async {
-        do {
-            async let emailTask = fhkRepository.getParentMail()
-            async let familyTask = fhkRepository.getFamilyName()
-            
-            let (emailParent, familyName) = try await (emailTask, familyTask)
-            
-            if let email = emailParent, !email.isEmpty,
-               let family = familyName, !family.isEmpty {
-                preparateNewMember(emailParent: email, familyName: family)
-            }
-        } catch {
+        if !viewState.parentEmail.isEmpty, !viewState.nameFamily.isEmpty {
+            preparateNewMember(emailParent: viewState.parentEmail,
+                               familyName: viewState.nameFamily)
+        } else {
             viewState.registerMembersState = .finish(result: .error)
             informateError(FHKMembersError.getInfoFamilyFailed)
         }
@@ -78,16 +71,11 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
     
     
     func preparateNewMember(emailParent: String, familyName: String) {
-        let newMember = FHKFamilyMemberEntity(id: 0,
-                                              identificationUUID: UUID(),
-                                              emailParent: emailParent,
-                                              familyName: familyName,
-                                              memberName: viewState.memberNewName,
-                                              avatarName: viewState.selectedAvatarName,
-                                              parentId: 0,
-                                              createdAt: Date().toUTC,
-                                              updatedAt: Date().toUTC)
-
+        let newMember = FHKRegisterMemberParams(emailParent: emailParent,
+                                                identificationUUID: UUID(),
+                                                memberName: viewState.memberNewName,
+                                                avatarName: viewState.selectedAvatarName,
+                                                nameFamily: familyName)
         familyMembers.append(newMember)
     }
     
@@ -101,7 +89,7 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
         viewState.registerMembersState = .loading
         
         do {
-            try await fhkRepository.registerMembers(familyMembers)
+            let members = try await fhkRepository.registerMembers(familyMembers)
             viewState.registerMembersState = .finish(result: .success)
 //        } catch let error as FHKSupabaseError {
 //            viewState.registerMembersState = .finish(result: .error)
@@ -113,19 +101,19 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
     }
     
     @MainActor
-    func removeMember(_ member: FHKFamilyMemberEntity) async {
-        familyMembers.removeAll(where: { $0.id == member.id })
+    func removeMember(_ member: FHKRegisterMemberParams) async {
+        familyMembers.removeAll(where: { $0.identificationUUID == member.identificationUUID })
     }
     
-    func getNameMember(member: FHKFamilyMemberEntity) -> String {
-        member.memberName
-    }
+//    func getNameMember(member: FHKRegistersMemberEntity) -> String {
+//        member.memberName
+//    }
+//    
+//    func getAvatarMember(member: FHKRegistersMemberEntity) -> String {
+//        member.avatarName
+//    }
     
-    func getAvatarMember(member: FHKFamilyMemberEntity) -> String {
-        member.avatarName
-    }
-    
-    func getIconName(member: FHKFamilyMemberEntity) -> String {
+    func getIconName(member: FHKRegistersMemberEntity) -> String {
         member.iconName
     }
     

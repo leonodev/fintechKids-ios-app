@@ -27,10 +27,6 @@ final class FHKProfileScreenVM: FHKCore.ViewModel {
         inject.fhkModal
     }
     
-    public var fhkSession: FHKSession {
-        inject.fhkSession
-    }
-    
     public enum Action: Equatable {
         case logout
         case changeLanguageApp(String)
@@ -45,7 +41,7 @@ final class FHKProfileScreenVM: FHKCore.ViewModel {
             await logoutUser()
             
         case .changeLanguageApp(let lang):
-            changeLanguage(newLang: lang)
+            await changeLanguage(newLang: lang)
             
         case .openConfirmLogout:
             openConfirmLogout()
@@ -56,22 +52,12 @@ final class FHKProfileScreenVM: FHKCore.ViewModel {
         await fhkProfileRepository.getLanguageCurrent()
     }
     
-    public func changeLanguage(newLang: String) {
-        fhkProfileRepository.setNewLanguage(newLang)
-    }
-    
-    public func getEmailParent() async -> String {
+    public func changeLanguage(newLang: String) async {
         do {
-            let email = try fhkProfileRepository.getEmailParent()
-            return email ?? ""
+            try await fhkProfileRepository.setNewLanguage(newLang)
         } catch {
-            informateError(FHKAppError.userDefaultsFailed)
-            return ""
+            informateError(FHKAppError.changeLanguageFailed)
         }
-    }
-    
-    func getFamilyName() async -> String {
-        await fhkProfileRepository.getFamilyName() ?? ""
     }
 }
 
@@ -80,9 +66,7 @@ private extension FHKProfileScreenVM {
         viewState.profileState = .loading
         
         do {
-            try await fhkProfileRepository.logout()
             try fhkProfileRepository.clearTokens()
-            try await fhkSession.logout()
         } catch {
             viewState.profileState = .error
             informateError(FHKHomeError.logoutUserFailed)

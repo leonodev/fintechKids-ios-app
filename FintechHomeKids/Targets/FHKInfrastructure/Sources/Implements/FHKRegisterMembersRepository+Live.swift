@@ -11,7 +11,24 @@ import FHKCore
 import FLibInjections
 import Supabase
 
-public extension FHKRegisterMembersRepository {
+public extension FHKRegisterMemberRepository {
+    
+    static var live: Self {
+        var repository = Self()
+        
+        repository.registerMembers = { memberParams throws(FHKAppError) in
+            let responseDto: [FHKRegisterMemberResponseDto] = try await FHKAPI.Builder()
+                .setPath(.members)
+                .setMethod(.POST)
+                .setBody(body: memberParams.toDto())
+                .build()
+                .execute()
+            
+            return responseDto.map { $0.toDomain() }
+        }
+        
+        return repository
+    }
     
     static func live(supabaseClient: SupabaseClient) -> Self {
         var repository = Self()

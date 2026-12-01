@@ -78,6 +78,14 @@ public struct FHKRegisterMembersViewState {
         "title_btn_operation_error".localized.capitalizingFirstLetter()
     }
     
+    public var parentEmail: String {
+        inject.fhkConfiguration.parentMail() ?? ""
+    }
+    
+    public var nameFamily: String {
+        inject.fhkConfiguration.familyName() ?? ""
+    }
+    
     public func msnRemoveMember(name: String) -> String {
         let msnInfo = "msn_want_remove_member".localized
         let msnComplete = "\(msnInfo): \(name)?"

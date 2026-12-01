@@ -14,28 +14,14 @@ import FLibStorage
 public extension FHKProfileRepository {
     
     static var live: Self {
-        let supabase = inject.fhkAuth
         let storage = inject.fhkStorage
         let configuration = inject.fhkConfiguration
         let language = inject.fhkLanguage
         
         var repository = Self()
         
-        
-        repository.logout = {
-            try await supabase.logout()
-        }
-        
-        repository.deleteKeychain = { key in
-            try storage.deleteKeychain(key)
-        }
-        
         repository.clearTokens = {
             try configuration.deleteTokens()
-        }
-        
-        repository.getEmailParent = {
-            return configuration.parentMail()
         }
         
         repository.getLanguageCurrent = {
@@ -44,12 +30,7 @@ public extension FHKProfileRepository {
         }
         
         repository.setNewLanguage = { code in
-            language.changeLanguage(code)
-        }
-        
-        repository.getFamilyName = {
-            configuration.refreshFamilyName()
-            return configuration.familyName()
+            try await language.changeLanguage(code)
         }
         
         return repository

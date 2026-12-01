@@ -61,6 +61,14 @@ public struct FHKProfileViewState {
         "continue".localized.uppercased()
     }
     
+    public var parentEmail: String {
+        inject.fhkConfiguration.parentMail() ?? ""
+    }
+    
+    public var nameFamily: String {
+        inject.fhkConfiguration.familyName() ?? ""
+    }
+    
     public var msnLogoutResult: String = ""
 
     // States screen

@@ -33,7 +33,7 @@ public extension FHKLanguage {
         }
         
         instance.changeLanguage = { language in
-            state.changeLanguage(to: language)
+            try await state.changeLanguage(to: language)
         }
         
         instance.languageTypeFromCode = { code in
@@ -58,31 +58,37 @@ private final class LanguageLiveState {
     static let shared = LanguageLiveState()
     
     private init() {
-        loadLanguageSync()
+        Task { @MainActor in
+            do {
+                try await self.loadLanguageSync()
+            } catch {
+                let fallback = LanguageType.es.code
+                self.selectedLanguage = fallback
+                self.updateBundle(for: fallback)
+            }
+        } 
     }
     
-    func changeLanguage(to language: String) {
+    func changeLanguage(to language: String) async throws {
         updateBundle(for: language)
         selectedLanguage = language
-        Task {
-            try await storageManager.saveUserDefaults(language, forKey: UserDefaultsKeys.languageKey)
-        }
+        try await storageManager.saveUserDefaults(language, forKey: UserDefaultsKeys.languageKey)
     }
     
     func languageTypeFromCode(_ string: String) -> LanguageType {
         LanguageType(rawValue: string) ?? .es
     }
     
-    private func loadLanguageSync() {
-        Task {
-            let savedLanguage = try await storageManager.readUserDefaults(
-                String.self,
-                forKey: UserDefaultsKeys.languageKey
-            )
-            let langCode = savedLanguage ?? LanguageType.es.code
-            self.selectedLanguage = langCode
-            self.updateBundle(for: langCode)
-        }
+    private func loadLanguageSync() async throws {
+        let savedLanguage = try await storageManager.readUserDefaults(
+            String.self,
+            forKey: UserDefaultsKeys.languageKey
+        )
+        
+        let langCode = savedLanguage ?? LanguageType.es.code
+        self.selectedLanguage = langCode
+        self.updateBundle(for: langCode)
+        
     }
     
     private func updateBundle(for language: String) {

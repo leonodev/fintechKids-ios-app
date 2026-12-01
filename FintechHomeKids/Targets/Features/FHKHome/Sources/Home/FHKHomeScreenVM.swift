@@ -39,7 +39,7 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
     
     
     // Other Properties
-    public var familyMembersList: [FHKFamilyMemberEntity] = []
+    public var familyMembersList: [FHKRegistersMemberEntity] = []
     public var rewardsCollectedList: [FHKRewardCollectedEntity] = []
     public var goalList: [FHKGoalEntity] = []
     
@@ -70,15 +70,15 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
         }
     }
     
-    func getNameMember(member: FHKFamilyMemberEntity) -> String {
+    func getNameMember(member: FHKRegistersMemberEntity) -> String {
         member.memberName
     }
     
-    func getAvatarMember(member: FHKFamilyMemberEntity) -> String {
+    func getAvatarMember(member: FHKRegistersMemberEntity) -> String {
         member.avatarName
     }
     
-    func getId(member: FHKFamilyMemberEntity) -> UUID {
+    func getId(member: FHKRegistersMemberEntity) -> UUID {
         member.identificationUUID
     }
     

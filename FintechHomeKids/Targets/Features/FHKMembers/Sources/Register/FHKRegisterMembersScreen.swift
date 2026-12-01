@@ -156,10 +156,10 @@ public struct FHKRegisterMembersScreen: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
                 
-                ForEach(viewModel.familyMembers) { member in
-                    FHKCreateMemberItem(name: viewModel.getNameMember(member: member),
-                                        avatarName: viewModel.getAvatarMember(member: member),
-                                        iconName: viewModel.getIconName(member: member),
+                ForEach(viewModel.familyMembers, id: \.identificationUUID) { member in
+                    FHKCreateMemberItem(name: member.memberName,
+                                        avatarName: member.avatarName,
+                                        iconName: "trash",
                                         action: {
                         
                         viewModel.fhkModal.show(
@@ -168,7 +168,7 @@ public struct FHKRegisterMembersScreen: View {
                             }, content: {
                                 VStack(alignment: .leading, spacing: FHKSpace.space08) {
                                     FHKConfirmationView(message: viewModel.viewState.msnRemoveMember(
-                                        name: viewModel.getNameMember(member: member)
+                                        name: member.memberName
                                     ),
                                                         confirmButtonText: viewModel.viewState.titleBtnConfirm,
                                                         cancelButtonText: viewModel.viewState.titleBtnCancel,
@@ -288,7 +288,11 @@ internal struct NewMemberContentView: View {
             FHKRegisterMembersScreen(viewModel: vm)
                 .onAppear {
                     vm.familyMembers = [
-                        FHKFamilyMemberEntity.previewItem
+                        FHKRegisterMemberParams(emailParent: "emailParent@domian.com",
+                                                identificationUUID: UUID(),
+                                                memberName: "memberName",
+                                                avatarName: "avatarName",
+                                                nameFamily: "nameFamily")
                     ]
                 }
         }

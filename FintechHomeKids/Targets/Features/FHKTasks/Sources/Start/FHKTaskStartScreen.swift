@@ -15,9 +15,9 @@ public struct FHKTaskStartScreen: View {
     @Router private var router: NavigationRouter<RoutesDestination>
     
     var task: FHKTaskEntity
-    var member: FHKFamilyMemberEntity
+    var member: FHKRegistersMemberEntity
     
-    public init(task: FHKTaskEntity, member: FHKFamilyMemberEntity) {
+    public init(task: FHKTaskEntity, member: FHKRegistersMemberEntity) {
         self.task = task
         self.member = member
         self._viewModel = State(initialValue: FHKTaskStartScreenVM())
@@ -225,7 +225,7 @@ public struct FHKTaskStartScreen: View {
 #Preview("Design / Isolated UI") {
     FHKPreview {
         FHKTaskStartScreen(task: FHKTaskEntity.previewItem,
-                           member: FHKFamilyMemberEntity.previewItem)
+                           member: FHKRegistersMemberEntity.previewItem)
             .withPreviewRouter()
     }
 }

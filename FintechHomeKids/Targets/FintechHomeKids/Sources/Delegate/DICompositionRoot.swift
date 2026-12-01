@@ -64,6 +64,7 @@ enum DICompositionRoot {
         inject.fhkLanguageRepository = .live
         inject.fhkLoginRepository = .live
         inject.fhkRegisterRepository = .live
+        inject.fhkRegisterMembersRepository = .live
         inject.fhkGoalsRepository = .live
         inject.fhkProfileRepository = .live
         inject.fhkRewardRepository = .live

@@ -20,7 +20,7 @@ public extension FHKLanguageRepository {
         }
         
         repository.changeLanguageApp = { language in
-            await inject.fhkLanguage.changeLanguage(language)
+            try await inject.fhkLanguage.changeLanguage(language)
         }
         
         return repository

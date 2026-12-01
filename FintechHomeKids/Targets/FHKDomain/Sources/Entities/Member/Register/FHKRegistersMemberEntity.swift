@@ -1,5 +1,5 @@
 //
-//  FHKFamilyMemberEntity.swift
+//  FHKRegistersMemberEntity.swift
 //  FintechHomeKids
 //
 //  Created by Fredy Leon on 6/9/26.
@@ -9,7 +9,7 @@ import Foundation
 import SwiftUI
 import FHKCore
 
-public struct FHKFamilyMemberEntity: DomainModelProtocol {
+public struct FHKRegistersMemberEntity: DomainModelProtocol {
     public let id: Int
     public let identificationUUID: UUID
     public let emailParent: String
@@ -45,10 +45,10 @@ public struct FHKFamilyMemberEntity: DomainModelProtocol {
 
 
 #if DEBUG
-public extension FHKFamilyMemberEntity {
+public extension FHKRegistersMemberEntity {
     
     static var previewItem: Self {
-        FHKFamilyMemberEntity(id: 1,
+        FHKRegistersMemberEntity(id: 1,
                               identificationUUID: UUID(),
                               emailParent: "email@test.com",
                               familyName: "Family premiew",

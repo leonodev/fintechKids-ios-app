@@ -12,10 +12,7 @@ import FHKDesignSystem
 public struct FHKProfileScreen: View {
     @State private var viewModel: FHKProfileScreenVM
     @Router private var router: NavigationRouter<RoutesDestination>
-    
     @State private var selectedLanguageCode: String = ""
-    @State private var emailParent: String = ""
-    @State private var familyName: String = ""
     
     public init() {
         self._viewModel = State(initialValue: FHKProfileScreenVM())
@@ -51,8 +48,6 @@ public struct FHKProfileScreen: View {
         .onAppear {
             Task {
                 selectedLanguageCode = await viewModel.getCurrentLanguage()
-                emailParent = await viewModel.getEmailParent()
-                familyName = await viewModel.getFamilyName()
             }
         }
         .onChange(of: viewModel.viewState.profileState) { _, state in
@@ -106,14 +101,14 @@ public struct FHKProfileScreen: View {
                     Spacer()
                     
                     VStack {
-                        AvatarView(name: emailParent, size: FHKSize.size60)
+                        AvatarView(name: viewModel.viewState.parentEmail, size: FHKSize.size60)
                         
-                        Text(emailParent)
+                        Text(viewModel.viewState.parentEmail)
                             .font(.PangramSans.bold(FHKSize.size20))
                             .foregroundColor(FHKColor.indigo.opacity(0.6))
                             .padding(.top)
                         
-                        Text("\(viewModel.viewState.titleFamily) \(familyName)")
+                        Text("\(viewModel.viewState.titleFamily) \(viewModel.viewState.nameFamily)")
                             .font(.PangramSans.bold(FHKSize.size16))
                             .foregroundColor(FHKColor.indigo)
                             .padding(.bottom, FHKSpace.space08)
@@ -190,7 +185,7 @@ public struct FHKProfileScreen: View {
                             
                             Text(lang.name)
                                 .font(.PangramSans.bold(FHKSize.size16))
-                                .foregroundColor(FHKColor.lunarSand)
+                                .foregroundColor(FHKColor.indigo)
                             
                             Spacer()
                         }

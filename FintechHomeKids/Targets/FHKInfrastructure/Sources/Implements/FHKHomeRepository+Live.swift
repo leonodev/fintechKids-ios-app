@@ -26,7 +26,7 @@ public extension FHKHomeRepository {
             }
             
             Logger.info("🌐 Getting Members list from backend")
-            let responseDto: [FHKFamilyMemberResponseDto] = try await FHKAPI.Builder()
+            let responseDto: [FHKRegisterMemberResponseDto] = try await FHKAPI.Builder()
                 .setPath(.members)
                 .set(urlParam: "email_parent", value: emailParent)
                 .setMethod(.GET)
@@ -72,17 +72,17 @@ public extension FHKHomeRepository {
 }
 
 private final actor HomeLiveCached {
-    var membersCache: CachedData<[FHKFamilyMemberEntity]>?
+    var membersCache: CachedData<[FHKRegistersMemberEntity]>?
     var rewardCollectedCache: CachedData<[FHKRewardCollectedEntity]>?
     
-    func getValidMembersCache(forceRefresh: Bool) async -> [FHKFamilyMemberEntity]? {
+    func getValidMembersCache(forceRefresh: Bool) async -> [FHKRegistersMemberEntity]? {
         guard !forceRefresh, let cache = membersCache, await !cache.isExpired() else {
             return nil
         }
         return cache.content
     }
     
-    func setMembersCache(_ list: [FHKFamilyMemberEntity]) {
+    func setMembersCache(_ list: [FHKRegistersMemberEntity]) {
         self.membersCache = CachedData(content: list)
     }
     
@@ -97,7 +97,7 @@ private final actor HomeLiveCached {
         self.rewardCollectedCache = CachedData(content: list)
     }
     
-    func getMember(by identificationUUID: UUID) -> FHKFamilyMemberEntity? {
+    func getMember(by identificationUUID: UUID) -> FHKRegistersMemberEntity? {
         membersCache?.content.first(where: { $0.identificationUUID == identificationUUID })
     }
 }

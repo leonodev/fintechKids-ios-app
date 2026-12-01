@@ -13,7 +13,7 @@ public struct FHKRewardCollectedEntity: DomainModelProtocol {
     public let createdDate: String
     public let updatedAt: String
     public let rewardId: Int
-    public let member: FHKFamilyMemberEntity
+    public let member: FHKRegistersMemberEntity
     public let parentEmail: String
     public let parentId: Int
     public let nameReward: String
@@ -26,7 +26,7 @@ public struct FHKRewardCollectedEntity: DomainModelProtocol {
                 createdDate: String,
                 updatedAt: String,
                 rewardId: Int,
-                member: FHKFamilyMemberEntity,
+                member: FHKRegistersMemberEntity,
                 parentEmail: String,
                 parentId: Int,
                 nameReward: String,
@@ -60,7 +60,7 @@ public extension FHKRewardCollectedEntity {
                                                 createdDate: Date().toUTC,
                                                 updatedAt: Date().toUTC,
                                                 rewardId: 123,
-                                                member: FHKFamilyMemberEntity.previewItem,
+                                                member: FHKRegistersMemberEntity.previewItem,
                                                 parentEmail: "parent@domain.com",
                                                 parentId: 2,
                                                 nameReward: "Go to Karting \(i)",

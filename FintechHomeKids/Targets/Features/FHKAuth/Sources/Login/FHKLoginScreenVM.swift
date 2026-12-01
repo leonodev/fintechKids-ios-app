@@ -39,10 +39,6 @@ public final class FHKLoginScreenVM: FHKCore.ViewModel {
         inject.fhkModal
     }
     
-//    public var fhkSession: FHKSession {
-//        inject.fhkSession
-//    }
-    
     public var fhKConfiguration: FHKConfiguration {
         inject.fhkConfiguration
     }

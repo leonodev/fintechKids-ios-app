@@ -13,7 +13,7 @@ public struct FHKLanguage: Sendable {
     public var setSelectedLanguage: @MainActor @Sendable (String) -> Void = { _ in }
     public var currentBundle: @MainActor @Sendable () -> Bundle = { .main }
     
-    public var changeLanguage: @MainActor @Sendable(String) -> Void = {  _ in }
+    public var changeLanguage: @MainActor @Sendable(String) async throws -> Void = {  _ in }
     public var languageTypeFromCode: @MainActor @Sendable (String) -> LanguageType = { _ in .es }
     
     public init() {}

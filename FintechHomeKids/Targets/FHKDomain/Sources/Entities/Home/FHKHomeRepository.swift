@@ -13,13 +13,13 @@ import FHKCore
 public struct FHKHomeRepository: Sendable {
     
     public var fetchMembers:
-    @Sendable(Bool) async throws(FHKAppError) -> [FHKFamilyMemberEntity] = { _ in [] }
+    @Sendable(Bool) async throws(FHKAppError) -> [FHKRegistersMemberEntity] = { _ in [] }
     
     public var fetchRewardCollected:
     @Sendable(Bool) async throws(FHKAppError) -> [FHKRewardCollectedEntity] = { _ in [] }
     
     public var getMemberById:
-    @Sendable (_ memberId: UUID) async throws(FHKAppError) -> FHKFamilyMemberEntity? = { _ in nil }
+    @Sendable (_ memberId: UUID) async throws(FHKAppError) -> FHKRegistersMemberEntity? = { _ in nil }
     
     public init() {}
 }
@@ -44,7 +44,7 @@ extension FHKHomeRepository {
         var preview = Self()
         
         preview.fetchMembers = { _ in
-            [FHKFamilyMemberEntity.previewItem]
+            [FHKRegistersMemberEntity.previewItem]
         }
         
         preview.fetchRewardCollected = { _ in
@@ -52,7 +52,7 @@ extension FHKHomeRepository {
         }
         
         preview.getMemberById = { _ in
-            FHKFamilyMemberEntity.previewItem
+            FHKRegistersMemberEntity.previewItem
         }
         
         return preview

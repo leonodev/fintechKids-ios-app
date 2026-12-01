@@ -21,7 +21,7 @@ public struct FHKMemberRewardCollectedResponseDto: Decodable, Sendable {
     public let state: String
     public let parentId: Int
     public let updatedAt: String
-    public let member: FHKFamilyMemberResponseDto
+    public let member: FHKRegisterMemberResponseDto
     
     enum CodingKeys: String, CodingKey {
             case id

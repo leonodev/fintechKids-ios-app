@@ -1,5 +1,5 @@
 //
-//  FHKFamilyMemberResponseDto.swift
+//  FHKRegisterMemberResponseDto.swift
 //  FintechHomeKids
 //
 //  Created by Fredy Leon on 28/11/2026.
@@ -8,7 +8,7 @@
 import Foundation
 import FHKDomain
 
-public struct FHKFamilyMemberResponseDto: Decodable, Sendable {
+public struct FHKRegisterMemberResponseDto: Decodable, Sendable {
     public let id: Int
     public let identificationUuid: UUID
     public let emailParent: String
@@ -32,9 +32,9 @@ public struct FHKFamilyMemberResponseDto: Decodable, Sendable {
     }
 }
 
-public extension FHKFamilyMemberResponseDto {
-    func toDomain() -> FHKFamilyMemberEntity {
-        FHKFamilyMemberEntity(
+public extension FHKRegisterMemberResponseDto {
+    func toDomain() -> FHKRegistersMemberEntity {
+        FHKRegistersMemberEntity(
             id: self.id,
             identificationUUID: self.identificationUuid,
             emailParent: self.emailParent,
@@ -48,9 +48,9 @@ public extension FHKFamilyMemberResponseDto {
     }
 }
 
-public extension FHKFamilyMemberEntity {
-    func toDto() -> FHKFamilyMemberResponseDto {
-        FHKFamilyMemberResponseDto(id: self.id,
+public extension FHKRegistersMemberEntity {
+    func toDto() -> FHKRegisterMemberResponseDto {
+        FHKRegisterMemberResponseDto(id: self.id,
                                    identificationUuid: self.identificationUUID,
                                    emailParent: self.emailParent,
                                    nameFamily: self.familyName,

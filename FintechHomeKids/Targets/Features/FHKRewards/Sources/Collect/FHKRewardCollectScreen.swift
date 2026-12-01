@@ -18,9 +18,9 @@ public struct FHKRewardCollectScreen: View {
     @State private var selectedGoalID: Int?
     
     let collectEntity: FHKRewardReceivedEntity
-    let memberEntity: FHKFamilyMemberEntity
+    let memberEntity: FHKRegistersMemberEntity
     
-    public init(collectEntity: FHKRewardReceivedEntity, memberEntity: FHKFamilyMemberEntity) {
+    public init(collectEntity: FHKRewardReceivedEntity, memberEntity: FHKRegistersMemberEntity) {
         self.collectEntity = collectEntity
         self.memberEntity = memberEntity
         self._viewModel = State(initialValue: FHKRewardCollectScreenVM())
@@ -470,7 +470,7 @@ public struct FHKRewardCollectScreen: View {
 #Preview("Design / Isolated UI") {
     FHKPreview {
         FHKRewardCollectScreen(collectEntity: FHKRewardReceivedEntity.previewItemCoinAsignedToGoal,
-                               memberEntity: FHKFamilyMemberEntity.previewItem)
+                               memberEntity: FHKRegistersMemberEntity.previewItem)
             .withPreviewRouter()
     }
 }

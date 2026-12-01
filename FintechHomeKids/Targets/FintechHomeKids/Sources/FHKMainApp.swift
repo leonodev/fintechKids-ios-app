@@ -58,17 +58,14 @@ struct MainApp: App {
         @ViewBuilder
     var startAppView: some View {
         Group {
-            if inject.fhkSession.isAuthenticated() {
+            if inject.fhkConfiguration.hasSavedToken() {
                 authenticatedFlow
             } else {
                 unauthenticatedFlow
             }
         }
-        .onChange(of: inject.fhkSession.isAuthenticated()) { _, _ in
+        .onChange(of: inject.fhkConfiguration.hasSavedToken()) { _, _ in
             appRouter.popToRoot()
-        }
-        .task {
-            await inject.fhkSession.initializeSession()
         }
         .onAppear {
             setupNotificationService()
