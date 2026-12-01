@@ -35,8 +35,8 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
     }
     
     public enum Action: Equatable {
-        case newMember
-        case clearInfomember(avatarName: String)
+        case addMember
+        case resetMember(avatarName: String)
         case registerMembers
         case removeMember(member: FHKRegisterMemberParams)
     }
@@ -44,11 +44,11 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
     func action(_ action: Action) async {
         switch action {
             
-        case .newMember:
-            await newMember()
+        case .addMember:
+            await addNewMember()
 
-        case .clearInfomember(let avatar):
-            await clearInfoMember(avatarName: avatar)
+        case .resetMember(let avatar):
+            await resetInformationMember(avatarName: avatar)
             
         case .registerMembers:
             await registerMembers()
@@ -59,7 +59,7 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
     }
     
     @MainActor
-    func newMember() async {
+    func addNewMember() async {
         if !viewState.parentEmail.isEmpty, !viewState.nameFamily.isEmpty {
             preparateNewMember(emailParent: viewState.parentEmail,
                                familyName: viewState.nameFamily)
@@ -80,7 +80,7 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
     }
     
     @MainActor
-    func clearInfoMember(avatarName: String) async {
+    func resetInformationMember(avatarName: String) async {
         clearInfoNewMember(avatarName: avatarName)
     }
     
@@ -91,30 +91,21 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
         do {
             let members = try await fhkRepository.registerMembers(familyMembers)
             viewState.registerMembersState = .finish(result: .success)
-//        } catch let error as FHKSupabaseError {
-//            viewState.registerMembersState = .finish(result: .error)
-//            informateError(error)
-        } catch {
-            informateError(FHKMembersError.addMembersFailed)
+        } catch let appError {
+            // If the Task was cancelled when the view was closed, we exit silently.
+            if appError == .cancelled { return }
+            
             viewState.registerMembersState = .finish(result: .error)
+            informateError(appError)
+            
+            // If you want to react to a specific case from the backend:
+            if case .backend(.recoveryCodeExpired, _) = appError {/* Here */}
         }
     }
     
     @MainActor
     func removeMember(_ member: FHKRegisterMemberParams) async {
         familyMembers.removeAll(where: { $0.identificationUUID == member.identificationUUID })
-    }
-    
-//    func getNameMember(member: FHKRegistersMemberEntity) -> String {
-//        member.memberName
-//    }
-//    
-//    func getAvatarMember(member: FHKRegistersMemberEntity) -> String {
-//        member.avatarName
-//    }
-    
-    func getIconName(member: FHKRegistersMemberEntity) -> String {
-        member.iconName
     }
     
     func clearInfoNewMember(avatarName: String) {

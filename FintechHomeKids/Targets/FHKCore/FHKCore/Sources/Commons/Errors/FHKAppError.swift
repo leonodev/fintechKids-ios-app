@@ -19,7 +19,6 @@ public enum FHKAppError: FHKError, Sendable, Equatable {
     case biometryAuthenticationFailed
     case pinApproveFailed
     case familyNameFailed
-    case changeLanguageFailed
     
     // Network & Transport
     case invalidURL(String)
@@ -32,6 +31,10 @@ public enum FHKAppError: FHKError, Sendable, Equatable {
     case encodingError
     case emptyResponse
     case unknown
+    
+    //App
+    case changeLanguageFailed
+    case logoutUserFailed
     
     // Backend Controlled Errors
     case backend(FHKBackendErrorCode, detail: String?)
@@ -59,6 +62,8 @@ public enum FHKAppError: FHKError, Sendable, Equatable {
             return "PIN: the pin validation failed"
         case .familyNameFailed:
             return "Family name failed"
+        case .logoutUserFailed:
+            return "Logout user failed"
         case .changeLanguageFailed:
             return "Set new language failed"
         case .invalidURL(let url):
@@ -134,6 +139,8 @@ public enum FHKAppError: FHKError, Sendable, Equatable {
             return "pin_approve_failed"
         case .familyNameFailed:
             return "family_name_failed"
+        case .logoutUserFailed:
+            return "logout_user_failed"
         case .changeLanguageFailed:
             return "new_language_failed"
         case .notConnectedInternet:

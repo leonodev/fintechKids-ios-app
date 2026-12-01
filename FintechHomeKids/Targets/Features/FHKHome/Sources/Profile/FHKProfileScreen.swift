@@ -65,7 +65,7 @@ public struct FHKProfileScreen: View {
                             Task {
                                 await viewModel.action(.logout)
                                 viewModel.fhkModal.dismiss()
-                                router.popTo(.login)
+                                router.navigate(to: .login)
                             }
                         },
                                             cancelAction: {

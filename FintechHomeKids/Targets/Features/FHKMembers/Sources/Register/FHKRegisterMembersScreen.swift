@@ -261,8 +261,8 @@ internal struct NewMemberContentView: View {
                              state: viewModel.viewState.stateBtnAddMember,
                              action: {
                 Task {
-                    await viewModel.action(.newMember)
-                    await viewModel.action(.clearInfomember(avatarName: AvatarType.boy_9.name))
+                    await viewModel.action(.addMember)
+                    await viewModel.action(.resetMember(avatarName: AvatarType.boy_9.name))
                     viewModel.fhkModal.dismiss()
                 }
             })

@@ -21,7 +21,7 @@ public extension FHKTasksRepository {
             try await inject.fhkTasks.createTask(task)
         }
         
-        tasksRepository.getTasks = { emailParent, forceRefresh in
+        tasksRepository.fetchTasks = { emailParent, forceRefresh in
             if let cachedList = await cache.getValidTasksCache(forceRefresh: forceRefresh) {
                 Logger.info("📦 Return Tasks list cached")
                 return cachedList

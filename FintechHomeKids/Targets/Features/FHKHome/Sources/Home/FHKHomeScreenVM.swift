@@ -138,8 +138,6 @@ private extension FHKHomeScreenVM {
         }
     }
     
-    
-    
     func fetchMenuBotomHome() async {
         let menus = fhkConfiguration.menuHomeItems()
         viewState.settingMenuOption(items: menus)

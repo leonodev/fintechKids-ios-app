@@ -96,7 +96,6 @@ public struct FHKHomeScreen: View {
                     router.navigate(to: .profile)
                 }
         }
-        .padding(.trailing)
     }
     
     var membersView: some View {

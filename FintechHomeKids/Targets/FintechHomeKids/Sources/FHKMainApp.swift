@@ -58,10 +58,8 @@ struct MainApp: App {
         @ViewBuilder
     var startAppView: some View {
         Group {
-            if inject.fhkConfiguration.hasSavedToken() {
-                authenticatedFlow
-            } else {
-                unauthenticatedFlow
+            NavigationContainer(router: appRouter) {
+                FHKSplashScreen()
             }
         }
         .onChange(of: inject.fhkConfiguration.hasSavedToken()) { _, _ in
@@ -74,20 +72,6 @@ struct MainApp: App {
             deepLinkRouter.handle(url: url)
         }
         .modifier(ModalPresenter(manager: inject.fhkModal))
-    }
-    
-    // MARK: - Flujo No Autenticado (Splash, Language, Login, Registro)
-    var unauthenticatedFlow: some View {
-        NavigationContainer(router: appRouter) {
-            FHKSplashScreen()
-        }
-    }
-    
-    // MARK: - Flujo Autenticado (Home, Perfil, Tareas)
-    var authenticatedFlow: some View {
-        NavigationContainer(router: appRouter) {
-            FHKHomeScreen()
-        }
     }
     
     var infoAppView: some View {

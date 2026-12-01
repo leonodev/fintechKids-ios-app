@@ -13,7 +13,7 @@ public struct FHKTasksRepository: Sendable {
     public var createTask:
     @Sendable(FHKTaskEntity) async throws -> Void = { _ in }
     
-    public var getTasks:
+    public var fetchTasks:
     @Sendable(String, Bool) async throws -> [FHKTaskEntity] = { _, _ in  []}
     
     public var getParentMail:
@@ -46,7 +46,7 @@ extension FHKTasksRepository {
         
         preview.createTask = { _ in }
         
-        preview.getTasks = { _, _ in
+        preview.fetchTasks = { _, _ in
             [FHKTaskEntity.previewItem]
         }
         

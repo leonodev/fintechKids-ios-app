@@ -67,9 +67,10 @@ private extension FHKProfileScreenVM {
         
         do {
             try fhkProfileRepository.clearTokens()
+            
         } catch {
             viewState.profileState = .error
-            informateError(FHKHomeError.logoutUserFailed)
+            informateError(FHKAppError.logoutUserFailed)
         }
     }
     

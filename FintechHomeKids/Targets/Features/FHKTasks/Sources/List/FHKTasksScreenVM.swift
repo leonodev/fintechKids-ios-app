@@ -59,7 +59,7 @@ private extension FHKTasksScreenVM {
                 return
             }
             
-            let taskList = try await fhkTasksRepository.getTasks(emailParent, force)
+            let taskList = try await fhkTasksRepository.fetchTasks(emailParent, force)
             viewState.taskList = taskList
             viewState.taskState = .finish(result: .success)
         } catch {
