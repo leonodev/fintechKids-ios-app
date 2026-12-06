@@ -36,6 +36,10 @@ public struct FHKGoalListViewState {
         "msn_goal_empty".localized.capitalizingFirstLetter()
     }
     
+    public var goalsEmptyCreateHint: String {
+        "goals_empty_create_hint".localized.capitalizingFirstLetter()
+    }
+    
     public func getMassageGoalCard(measureType: String) -> String {
         if measureType.lowercased() == FHKWorkType.coins.value.lowercased() {
             return msnReachGoalCoin
@@ -70,6 +74,6 @@ public struct FHKGoalListViewState {
     }
     
     public var goalListState: State = .empty
-    public var goalList: [FHKGoalMemberEntity] = []
+    public var goalParentList: [FHKGoalParentEntity] = []
 }
 

@@ -38,7 +38,7 @@ final class FHKRewardCreateScreenVM: FHKCore.ViewModel {
     }
     
     public enum Action: Equatable {
-        case createReward(reward: FHKRewardEntity)
+        case createReward(reward: FHKRewardParentParams)
     }
     
     @MainActor
@@ -50,8 +50,14 @@ final class FHKRewardCreateScreenVM: FHKCore.ViewModel {
         }
     }
     
-    func getParentMail() -> String? {
-        fhkConfiguration.parentMail()
+    func getInfoReward() -> FHKRewardParentParams {
+        let timeFullSelected = "\(viewState.timeRequired) \(viewState.quantityTimeSelected)"
+        
+        return FHKRewardParentParams(name: viewState.name,
+                                     timeTequired: timeFullSelected,
+                                     coinsRequired: viewState.coinsRequired.toIntOrZero,
+                                     emailParent: viewState.parentEmail
+        )
     }
     
     func displayNotification(message: String, type: ToastType = .warning) {
@@ -61,14 +67,17 @@ final class FHKRewardCreateScreenVM: FHKCore.ViewModel {
 
 private extension FHKRewardCreateScreenVM {
     
-    func createReward(reward: FHKRewardEntity) async {
+    func createReward(reward: FHKRewardParentParams) async {
         do {
             viewState.createState = .loading
-            try await fhkRewardsRepository.createReward(reward)
+            let _ = try await fhkRewardsRepository.createParentReward(reward)
             viewState.createState = .finish(result: .success)
-        } catch {
-            informateError(FHKRewardError.createRewardFailed)
+        } catch let appError {
+            // If the Task was cancelled when the view was closed, we exit silently.
+            if appError == .cancelled { return }
+            
             viewState.createState = .finish(result: .error)
+            informateError(appError)
         }
     }
     

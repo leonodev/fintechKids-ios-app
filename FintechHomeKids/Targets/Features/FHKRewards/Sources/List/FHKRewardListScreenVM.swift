@@ -47,18 +47,16 @@ private extension FHKRewardListScreenVM {
     
     func fetchRewardList(force: Bool) async {
         do {
-            guard let emailParent = fhkConfiguration.parentMail() else {
-                viewState.rewardListState = .finish(result: .error)
-                return
-            }
-            
             viewState.rewardListState = .loading
-            let rewardList = try await fhkRewardRepository.fetchRewards(emailParent, force)
+            let rewardList = try await fhkRewardRepository.fetchParentRewards(force)
             viewState.rewardList = rewardList
             viewState.rewardListState =  !viewState.rewardList.isEmpty ? .finish(result: .success) : .empty
-        } catch {
-            informateError(FHKRewardError.fetchListRewardFailed)
+        } catch let appError {
+            // If the Task was cancelled when the view was closed, we exit silently.
+            if appError == .cancelled { return }
+            
             viewState.rewardListState = .finish(result: .error)
+            informateError(appError)
         }
     }
     

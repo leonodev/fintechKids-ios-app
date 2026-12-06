@@ -40,16 +40,16 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
     
     // Other Properties
     public var familyMembersList: [FHKRegistersMemberEntity] = []
-    public var rewardsCollectedList: [FHKRewardCollectedEntity] = []
-    public var goalList: [FHKGoalEntity] = []
+    public var rewardsCollectedMemberList: [FHKRewardCollectedEntity] = []
+    public var goalMemberList: [FHKGoalMemberEntity] = []
     
     
     public init() {}
     
     enum Action: Equatable {
         case fetchMembers(force: Bool = false)
-        case fetchRewardsCollected(force: Bool = false)
-        case fetchGoals(force: Bool = false)
+        case fetchRewardsCollectedMember(force: Bool = false)
+        case fetchGoalsMember(force: Bool = false)
         case fetchInformationMenu
     }
     
@@ -57,13 +57,13 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
     func action(_ action: Action) async {
         switch action {
         case .fetchMembers(let isRefresh):
-            await fetchMemberFamily(isRefresh: isRefresh)
+            await fetchMembersFamily(isRefresh: isRefresh)
             
-        case .fetchRewardsCollected(let isRefresh):
-            await fetchRewardsCollected(isRefresh: isRefresh)
+        case .fetchRewardsCollectedMember(let isRefresh):
+            await fetchRewardsCollectedMember(isRefresh: isRefresh)
             
-        case .fetchGoals(let isRefresh):
-            await fetchGoalMember(isRefresh: isRefresh)
+        case .fetchGoalsMember(let isRefresh):
+            await fetchGoalsMember(isRefresh: isRefresh)
             
         case .fetchInformationMenu:
             await fetchMenuBotomHome()
@@ -82,16 +82,16 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
         member.identificationUUID
     }
     
-    func getListGoalForMember(memberId: UUID) -> [FHKGoalEntity] {
-        goalList.filter {$0.memberId == memberId}
+    func getListGoalForMember(memberId: UUID) -> [FHKGoalMemberEntity] {
+        goalMemberList.filter {$0.memberId == memberId}
     }
     
     func getListRewardForMember(memberId: UUID) -> [FHKRewardCollectedEntity] {
-        rewardsCollectedList.filter {$0.member.identificationUUID == memberId}
+        rewardsCollectedMemberList.filter {$0.member.identificationUUID == memberId}
     }
     
     func isContentDataFamilyEmpty() async {
-        if familyMembersList.isEmpty && rewardsCollectedList.isEmpty && goalList.isEmpty {
+        if familyMembersList.isEmpty && rewardsCollectedMemberList.isEmpty && goalMemberList.isEmpty {
             viewState.isContentDataFamilyEmpty = true
         } else {
             viewState.isContentDataFamilyEmpty = false
@@ -101,7 +101,7 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
 
 private extension FHKHomeScreenVM {
     
-    func fetchMemberFamily(isRefresh: Bool) async {
+    func fetchMembersFamily(isRefresh: Bool) async {
         viewState.familyState = .skeleton
         
         do {
@@ -114,11 +114,11 @@ private extension FHKHomeScreenVM {
         }
     }
     
-    func fetchRewardsCollected(isRefresh: Bool) async {
+    func fetchRewardsCollectedMember(isRefresh: Bool) async {
         viewState.rewardsState = .skeleton
         do {
             let rewardsCollected = try await fhkHomeRepository.fetchRewardCollected(isRefresh)
-            rewardsCollectedList = rewardsCollected
+            rewardsCollectedMemberList = rewardsCollected
             viewState.rewardsState = .loaded
         } catch {
             viewState.rewardsState = .error(viewState.titleRewardsUnavailable)
@@ -126,11 +126,11 @@ private extension FHKHomeScreenVM {
         }
     }
     
-    func fetchGoalMember(isRefresh: Bool) async {
+    func fetchGoalsMember(isRefresh: Bool) async {
         viewState.goalsState = .skeleton
         do {
-            let goals = try await fhkGoalsRepository.getGoals(isRefresh)
-            goalList = goals
+            let goalsMember = try await fhkGoalsRepository.fetchMemberGoals(isRefresh)
+            goalMemberList = goalsMember
             viewState.goalsState = .loaded
         } catch {
             viewState.goalsState = .error(viewState.titleGoalUnavailable)

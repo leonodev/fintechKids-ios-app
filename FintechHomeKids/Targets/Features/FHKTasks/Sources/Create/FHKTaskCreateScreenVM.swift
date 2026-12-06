@@ -53,27 +53,20 @@ private extension FHKTaskCreateScreenVM {
         viewState.taskCreateState = .loading
         
         do {
-            guard let emailParent = fhkConfiguration.parentMail() else {
-                informateError(FHKAppError.readUserMailKeychainFailed)
-                viewState.taskCreateState = .finish(result: .error)
-                return
-            }
-            
             guard let mesuareDuration = viewState.selectedDuration else {
                 return
             }
             
-            let task = FHKTaskEntity(createdAt: Date().toUTC,
-                                     name: viewState.taskName,
-                                     description: viewState.taskDescription,
-                                     timeGranted: "\(viewState.rewardsTime) \(mesuareDuration)",
-                                     coinsGranted: Int(viewState.rewardsKidsCoin) ?? 0,
-                                     emailParent: emailParent)
+            let task = FHKCreateTaskParams(name: viewState.taskName,
+                                           timeGranted: "\(viewState.rewardsTime) \(mesuareDuration)",
+                                           coinsGranted: Int(viewState.rewardsKidsCoin) ?? 0,
+                                           emailParent: viewState.parentEmail,
+                                           description: viewState.taskDescription)
             
-            try await fhkTasksRepository.createTask(task)
+            let _ = try await fhkTasksRepository.createTask(task)
             viewState.taskCreateState = .finish(result: .success)
         } catch {
-            informateError(FHKTaskError.createTaskFailed)
+            informateError(FHKAppError.createTaskFailed)
             viewState.taskCreateState = .finish(result: .error)
         }
     }

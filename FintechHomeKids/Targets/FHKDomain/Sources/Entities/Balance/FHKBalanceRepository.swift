@@ -7,23 +7,25 @@
 
 import Foundation
 import FLibInjections
+import FHKCore
 
 // MARK: - Contract
 public struct FHKBalanceRepository: Sendable {
     
     public var fetchBalance:
-    @Sendable(UUID) async throws -> FHKBalanceEntity = { _ in
-        throw FHKAuthError.userNotFound
+    @Sendable(UUID) async throws(FHKAppError) -> FHKBalanceEntity = { _ in
+        throw FHKAppError.unknown
     }
     
-    public var updateKidsCoinsBalance:
-    @Sendable(UUID, FHKBalanceKidsCoinsEntity) async throws -> Void = { _, _ in }
-    
-    public var updateTimeBalance:
-    @Sendable(UUID, FHKBalanceTimeEntity) async throws -> Void = { _, _ in }
+    public var updateBalance:
+    @Sendable(UUID, FHKUpdateBalanceParams) async throws(FHKAppError) -> FHKBalanceEntity = { _, _ in
+        throw FHKAppError.unknown
+    }
     
     public var sendGoldenTicket:
-    @Sendable(FHKGoldenTicketParamsEntity) async throws -> Void = { _ in }
+    @Sendable(FHKGoldenTicketParamsEntity) async throws(FHKAppError) -> Void = { _ in
+        throw FHKAppError.unknown
+    }
     
     public init () {}
 }
@@ -48,8 +50,12 @@ extension FHKBalanceRepository {
     static var preview: Self {
         var preview = Self()
         
-        preview.fetchBalance = { id in
-            FHKBalanceEntity(memberId: id, coinsObtained: 100, timeObtained: "2 hours")
+        preview.fetchBalance = { _ in
+            FHKBalanceEntity.previewItem
+        }
+        
+        preview.updateBalance = { _, _ in
+            FHKBalanceEntity.previewItem
         }
         
         return preview

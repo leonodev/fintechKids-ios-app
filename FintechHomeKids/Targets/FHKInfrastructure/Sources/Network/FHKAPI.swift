@@ -27,6 +27,7 @@ private struct FastAPIControlledErrorDto: Decodable, Sendable {
 public struct FHKAPI: Sendable {
     public let environmentType: FHKEnvironmentType
     public let path: FHKPath?
+    public let pathParam: String?
     public let timeout: Double
     public let body: Data?
     public let method: Method
@@ -37,6 +38,7 @@ public struct FHKAPI: Sendable {
     public struct Builder: Sendable {
         private var environmentType: FHKEnvironmentType = .current
         private var path: FHKPath? = nil
+        private var pathParam: String? = nil
         private var timeout: Double = 30
         private var body: Data? = nil
         private var method: Method = .GET
@@ -58,6 +60,13 @@ public struct FHKAPI: Sendable {
         public func setPath(_ path: FHKPath) -> Builder {
             var copy = self
             copy.path = path
+            return copy
+        }
+        
+        public func setPath(_ path: FHKPath, pathParam: String? = nil) -> Builder {
+            var copy = self
+            copy.path = path
+            copy.pathParam = pathParam
             return copy
         }
         
@@ -150,6 +159,7 @@ public struct FHKAPI: Sendable {
             return FHKAPI(
                 environmentType: environmentType,
                 path: path,
+                pathParam: pathParam,
                 timeout: timeout,
                 body: body,
                 method: method,
@@ -179,10 +189,15 @@ public struct FHKAPI: Sendable {
         allowTokenRefresh: Bool = true
     ) async throws(FHKAppError) -> T {
         let baseURL = getBaseURLAPI()
-        let pathString = self.path?.rawValue ?? ""
+        var pathString = self.path?.rawValue ?? ""
+        
+        if let pathParam = self.pathParam, !pathParam.isEmpty {
+            let safeParam = pathParam.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? pathParam
+            pathString += "/\(safeParam)"
+        }
         
         guard let url = self.path,
-              let serverUrl = URL(string: "\(baseURL)\(url.rawValue)") else {
+              let serverUrl = URL(string: "\(baseURL)\(pathString)") else {
             throw FHKAppError.invalidURL("\(baseURL)\(pathString)")
         }
         

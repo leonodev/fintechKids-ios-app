@@ -37,7 +37,7 @@ public extension FHKHomeRepository {
             return responseDto.map { $0.toDomain() }
         }
         
-        repository.getMemberById = { memberId throws(FHKAppError) in
+        repository.fetchMemberById = { memberId throws(FHKAppError) in
             if let member = await cache.getMember(by: memberId) {
                 Logger.info("📦 Member found in local cache: \(memberId)")
                 return member

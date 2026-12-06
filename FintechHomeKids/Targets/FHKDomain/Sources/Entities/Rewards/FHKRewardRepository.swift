@@ -7,15 +7,20 @@
 
 import Foundation
 import FLibInjections
+import FHKCore
 
 // MARK: - Contract
 public struct FHKRewardRepository: Sendable {
-    public var createReward:
-    @Sendable(FHKRewardEntity) async throws -> Void = { _ in }
     
+    public var createParentReward:
+    @Sendable(FHKRewardParentParams) async throws(FHKAppError) -> FHKRewardParentEntity = { _ in
+        throw FHKAppError.unknown
+    }
     
-    public var fetchRewards:
-    @Sendable(String, Bool) async throws -> [FHKRewardEntity] = { _, _ in [] }
+    public var fetchParentRewards:
+    @Sendable(Bool) async throws(FHKAppError) -> [FHKRewardParentEntity] = { _ in
+        throw FHKAppError.unknown
+    }
     
     public var clearCache: @Sendable() async -> Void = { }
     
@@ -41,10 +46,12 @@ extension FHKRewardRepository {
     static var preview: Self {
         var preview = Self()
         
-        preview.createReward = { _ in }
+        preview.createParentReward = { _ in
+            FHKRewardParentEntity.previewItem
+        }
         
-        preview.fetchRewards = { _, _ in
-            FHKRewardEntity.previewItem(2)
+        preview.fetchParentRewards = { _ in
+            FHKRewardParentEntity.previewItem(2)
         }
         
         preview.clearCache = { }

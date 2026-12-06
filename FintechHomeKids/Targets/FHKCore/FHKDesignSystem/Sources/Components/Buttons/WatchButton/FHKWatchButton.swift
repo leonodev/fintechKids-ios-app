@@ -55,7 +55,7 @@ public struct FHKWatchButton: View {
                 .font(.headline)
                 .foregroundColor(.white)
                 .frame(width: sizeButton, height: sizeButton)
-                .background(isRunning ? Color.red : Color.green)
+                .background(isRunning ? FHKColor.error : FHKColor.purpleBackground)
                 .cornerRadius(sizeButton / 2)
                 .shadow(radius: FHKSize.size44)
             }

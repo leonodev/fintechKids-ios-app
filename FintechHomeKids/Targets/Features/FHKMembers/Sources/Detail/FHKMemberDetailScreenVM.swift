@@ -31,7 +31,7 @@ final class FHKMemberDetailScreenVM: FHKCore.ViewModel {
     }
     
     public enum Action: Equatable {
-        case getMemberBy(memberId: UUID)
+        case fetchMemberBy(memberId: UUID)
         case getBalanceMember(memberId: UUID)
     }
     
@@ -39,8 +39,8 @@ final class FHKMemberDetailScreenVM: FHKCore.ViewModel {
     public func action(_ action: Action) async {
         switch action {
             
-        case .getMemberBy(let memberId):
-            await getMemberInformation(memberId: memberId)
+        case .fetchMemberBy(let memberId):
+            await fetchMemberInformation(memberId: memberId)
             
         case .getBalanceMember(let memberId):
             await getBalanceMember(memberId)
@@ -49,7 +49,7 @@ final class FHKMemberDetailScreenVM: FHKCore.ViewModel {
 }
 
 private extension FHKMemberDetailScreenVM {
-    func getMemberInformation(memberId: UUID) async {
+    func fetchMemberInformation(memberId: UUID) async {
         
         async let member = getInfoMember(memberId)
         async let balance = getBalanceMember(memberId)
@@ -62,11 +62,18 @@ private extension FHKMemberDetailScreenVM {
     
     func getInfoMember(_ memberId: UUID) async -> FHKRegistersMemberEntity? {
         do {
-            let infoMember = try await fhkHomeRepository.getMemberById(memberId)
+            let infoMember = try await fhkHomeRepository.fetchMemberById(memberId)
             return infoMember
-        } catch {
-            informateError(FHKMembersError.getMemberByIdFailed)
+        } catch let appError {
+            // If the Task was cancelled when the view was closed, we exit silently.
+            if appError == .cancelled { return nil }
+            
             viewState.memberState = .finish(result: .error)
+            informateError(appError)
+            
+            // If you want to react to a specific case from the backend:
+            if case .backend(.recoveryCodeExpired, _) = appError {/* Here */}
+            
             return nil
         }
     }
@@ -76,9 +83,16 @@ private extension FHKMemberDetailScreenVM {
         do {
             let balanceMember = try await fhkBalanceRepository.fetchBalance(memberId)
             return balanceMember
-        } catch {
-            informateError(FHKMembersError.getBalanceFailed)
+        } catch let appError {
+            // If the Task was cancelled when the view was closed, we exit silently.
+            if appError == .cancelled { return nil }
+            
             viewState.memberState = .finish(result: .error)
+            informateError(appError)
+            
+            // If you want to react to a specific case from the backend:
+            if case .backend(.recoveryCodeExpired, _) = appError {/* Here */}
+            
             return nil
         }
     }

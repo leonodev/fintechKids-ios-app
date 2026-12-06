@@ -35,6 +35,8 @@ public enum FHKAppError: FHKError, Sendable, Equatable {
     //App
     case changeLanguageFailed
     case logoutUserFailed
+    case createTaskFailed
+    case fetchTaskFailed
     
     // Backend Controlled Errors
     case backend(FHKBackendErrorCode, detail: String?)
@@ -62,6 +64,10 @@ public enum FHKAppError: FHKError, Sendable, Equatable {
             return "PIN: the pin validation failed"
         case .familyNameFailed:
             return "Family name failed"
+        case .createTaskFailed:
+            return "Error: creating new task"
+        case .fetchTaskFailed:
+            return "Error: getting task list"
         case .logoutUserFailed:
             return "Logout user failed"
         case .changeLanguageFailed:
@@ -107,6 +113,10 @@ public enum FHKAppError: FHKError, Sendable, Equatable {
             return "msn_not_connection_internet_error"
         case .timeout:
             return "timeout_internet_error"
+        case .createTaskFailed:
+            return "msn_error_create_task"
+        case .fetchTaskFailed:
+            return "msn_error_fetch_task_list"
         case .unauthorized:
             return "unauthorized_error"
         case .sslError:

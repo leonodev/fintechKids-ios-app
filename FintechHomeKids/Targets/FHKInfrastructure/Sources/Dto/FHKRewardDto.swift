@@ -16,6 +16,8 @@ public struct FHKRewardDto: BusinessModelProtocol {
     public let time_requiered: String
     public let coins_required: Int
     public let email_parent: String
+    public let parent_id: Int
+    public let updated_at: String
 }
 
 extension FHKRewardDto: MappeableToDomain {
@@ -27,7 +29,10 @@ extension FHKRewardDto: MappeableToDomain {
             name: self.name,
             timeRequiered: self.time_requiered,
             coinsRequiered: self.coins_required,
-            emailParent: self.email_parent)
+            emailParent: self.email_parent,
+            parentId: self.parent_id,
+            updatedAt: self.updated_at
+        )
     }
 }
 
@@ -39,7 +44,9 @@ extension FHKRewardEntity {
             name: self.name,
             time_requiered: self.timeRequiered,
             coins_required: self.coinsRequiered,
-            email_parent: self.emailParent
+            email_parent: self.emailParent,
+            parentId: self.parent_id,
+            updatedAt: self.updated_at
         )
     }
 }

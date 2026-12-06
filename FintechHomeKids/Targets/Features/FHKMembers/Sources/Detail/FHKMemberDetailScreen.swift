@@ -16,11 +16,11 @@ public struct FHKMemberDetailScreen: View {
     @State private var selectedMenuTabBarIndex = 0
     @Router private var router: NavigationRouter<RoutesDestination>
     private var memberID: UUID
-    private var myGoals: [FHKGoalEntity]
+    private var myGoals: [FHKGoalMemberEntity]
     private var myRewardPending: [FHKRewardCollectedEntity]
     
     public init(_ memberID: UUID,
-                myGoals: [FHKGoalEntity] = [],
+                myGoals: [FHKGoalMemberEntity] = [],
                 myRewardPending: [FHKRewardCollectedEntity] = []) {
         self._viewModel = State(initialValue: FHKMemberDetailScreenVM())
         self.memberID = memberID
@@ -48,7 +48,7 @@ public struct FHKMemberDetailScreen: View {
         .observeLanguage()
         .onAppear {
             Task {
-                await viewModel.action(.getMemberBy(memberId: memberID))
+                await viewModel.action(.fetchMemberBy(memberId: memberID))
             }
         }
     }
@@ -236,7 +236,7 @@ public struct FHKMemberDetailScreen: View {
 #Preview("Design / Isolated UI") {
     FHKPreview {
         FHKMemberDetailScreen(UUID(),
-                              myGoals: FHKGoalEntity.previewItem(2),
+                              myGoals: [FHKGoalMemberEntity.previewItem],
                               myRewardPending: FHKRewardCollectedEntity.previewItem(2))
             .withPreviewRouter()
     }

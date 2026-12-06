@@ -7,17 +7,17 @@
 
 import Foundation
 import FLibInjections
+import FHKCore
 
 // MARK: - Contract
 public struct FHKTasksRepository: Sendable {
     public var createTask:
-    @Sendable(FHKTaskEntity) async throws -> Void = { _ in }
+    @Sendable(FHKCreateTaskParams) async throws(FHKAppError) -> FHKCreateTaskEntity = { _ in
+        throw FHKAppError.unknown }
     
     public var fetchTasks:
-    @Sendable(String, Bool) async throws -> [FHKTaskEntity] = { _, _ in  []}
-    
-    public var getParentMail:
-    @Sendable() async -> String? = { nil }
+    @Sendable(_ isForce: Bool) async throws(FHKAppError) -> [FHKCreateTaskEntity] = {_ in
+        throw FHKAppError.unknown }
     
     public var clearCache:
     @Sendable() async -> Void = {}
@@ -44,17 +44,15 @@ extension FHKTasksRepository {
     static var preview: Self {
         var preview = Self()
         
-        preview.createTask = { _ in }
+        preview.createTask = { _ in
+            FHKCreateTaskEntity.previewItem
+        }
         
-        preview.fetchTasks = { _, _ in
-            [FHKTaskEntity.previewItem]
+        preview.fetchTasks = { _ in
+            [FHKCreateTaskEntity.previewItem]
         }
         
         preview.clearCache = { }
-        
-        preview.getParentMail = {
-            "parent@domain.com"
-        }
         
         return preview
     }

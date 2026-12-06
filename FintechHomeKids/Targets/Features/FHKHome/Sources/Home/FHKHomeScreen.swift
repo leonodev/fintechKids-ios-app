@@ -74,8 +74,8 @@ public struct FHKHomeScreen: View {
     private func loadAllInformation(isForce: Bool) {
         Task {
             async let fetchMembers: () = viewModel.action(.fetchMembers(force: isForce))
-            async let fetchRewards: () = viewModel.action(.fetchRewardsCollected(force: isForce))
-            async let fetchGoals: () = viewModel.action(.fetchGoals(force: isForce))
+            async let fetchRewards: () = viewModel.action(.fetchRewardsCollectedMember(force: isForce))
+            async let fetchGoals: () = viewModel.action(.fetchGoalsMember(force: isForce))
             async let fetchItemMenu: () = viewModel.action(.fetchInformationMenu)
             await _ = (fetchMembers, fetchRewards, fetchGoals, fetchItemMenu)
             
@@ -124,13 +124,13 @@ public struct FHKHomeScreen: View {
     
     var rewardsCollectedView: some View {
         VStack(alignment: .leading) {
-            Text("\(viewModel.viewState.titleRewardsCollected) (\(viewModel.rewardsCollectedList.count))")
+            Text("\(viewModel.viewState.titleRewardsCollected) (\(viewModel.rewardsCollectedMemberList.count))")
                 .font(.PangramSans.slimSemiboldItalic(FHKSize.size20))
                 .padding(.leading, FHKSpace.space08)
                 //.padding(.top, FHKSpace.space16)
                 .colorDegradeStyle(startColor: FHKColor.wine,
                                    endColor: FHKColor.indigo.opacity(0.8))
-                .isHidden(viewModel.rewardsCollectedList.isEmpty)
+                .isHidden(viewModel.rewardsCollectedMemberList.isEmpty)
             
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: FHKSpace.space16) {
@@ -140,9 +140,9 @@ public struct FHKHomeScreen: View {
                         FHKRewardCollectCard.skeletons(count: 3, style: .glass)
                         
                     case .loaded, .disabled:
-                        ForEach(viewModel.rewardsCollectedList) { ticket in
+                        ForEach(viewModel.rewardsCollectedMemberList) { ticket in
                             getRewardCollectCardLoaded(ticket: ticket)
-                                .isHidden(viewModel.rewardsCollectedList.isEmpty)
+                                .isHidden(viewModel.rewardsCollectedMemberList.isEmpty)
                         }
                         
                     case .error:
@@ -158,14 +158,14 @@ public struct FHKHomeScreen: View {
     
     var goalMemberFamilyView: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("\(viewModel.viewState.msnGoalsInCurse) (\(viewModel.goalList.count))")
+            Text("\(viewModel.viewState.msnGoalsInCurse) (\(viewModel.goalMemberList.count))")
                 .font(.PangramSans.slimSemiboldItalic(FHKSize.size20))
                 .padding(.leading, FHKSpace.space08)
                 .padding(.top, FHKSpace.space32)
                 .colorDegradeStyle(startColor: FHKColor.wine,
                                    endColor: FHKColor.indigo.opacity(0.8))
-                .isHidden(viewModel.goalList.isEmpty)
-                     
+                .isHidden(viewModel.goalMemberList.isEmpty)
+
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: FHKSpace.space16) {
                     switch viewModel.viewState.goalsState {
@@ -174,7 +174,7 @@ public struct FHKHomeScreen: View {
                         GoalCardView.skeletons(count: 3)
                         
                     case .loaded, .disabled:
-                        ForEach(viewModel.goalList) { goal in
+                        ForEach(viewModel.goalMemberList) { goal in
                             GoalCardView(id: goal.goalId,
                                             state: viewModel.viewState.goalsState,
                                             current: Double(goal.accumulatedValue),
@@ -183,7 +183,7 @@ public struct FHKHomeScreen: View {
                                             workType: goal.rewardsSystemType,
                                             action: { _ in
                             })
-                            .isHidden(viewModel.goalList.isEmpty)
+                            .isHidden(viewModel.goalMemberList.isEmpty)
                         }
                         
                     case .error:

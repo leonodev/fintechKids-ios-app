@@ -7,27 +7,42 @@
 
 import Foundation
 import FLibInjections
+import FHKCore
 
 // MARK: - Contract
 public struct FHKGoalRepository: Sendable {
     
-    public var createGoal: @Sendable
-    (FHKGoalMemberEntity) async throws -> Void = { _ in }
+    // Parents
+    public var createParentGoal: @Sendable
+    (FHKGoalParentParams) async throws(FHKAppError) -> FHKGoalParentEntity = { _ in
+        throw FHKAppError.unknown
+    }
     
-    public var getGoals: @Sendable
-    (Bool) async throws -> [FHKGoalEntity] = { _ in [] }
+    public var fetchParentGoals: @Sendable
+    (Bool) async throws(FHKAppError) -> [FHKGoalParentEntity] = { _ in
+        throw FHKAppError.unknown
+    }
+    
+    // Members
+    public var createMemberGoal: @Sendable
+    (FHKGoalMemberParams) async throws(FHKAppError) -> FHKGoalMemberEntity = { _ in
+        throw FHKAppError.unknown
+    }
+    
+    public var fetchMemberGoals: @Sendable
+    (Bool) async throws(FHKAppError) -> [FHKGoalMemberEntity] = { _ in
+        throw FHKAppError.unknown
+    }
+    
+//    public var fetchGoalMember: @Sendable
+//    (UUID, Bool) async throws -> [FHKCreateGoalEntity] = { _, _ in [] }
+//    
+//    public var fetchGoalMemberFamily: @Sendable
+//    (Bool) async throws -> [FHKGoalEntity] = { _ in [] }
     
     
+   
     
-    
-    public var createGoalMember: @Sendable
-    (FHKGoalEntity) async throws -> Void = { _ in }
-    
-    public var fetchGoalMember: @Sendable
-    (UUID, Bool) async throws -> [FHKGoalEntity] = { _, _ in [] }
-    
-    public var fetchGoalMemberFamily: @Sendable
-    (Bool) async throws -> [FHKGoalEntity] = { _ in [] }
     
     public var clearCache: @Sendable
     () async -> Void = { }
@@ -55,39 +70,49 @@ extension FHKGoalRepository {
     static func preview(_ count: Int) -> Self {
         var repository = Self()
         
+        repository.createParentGoal = { _ in
+            FHKGoalParentEntity.previewItem
+        }
+        
+        repository.fetchParentGoals = { _ in
+            [FHKGoalParentEntity.previewItem]
+        }
+        
+        repository.fetchMemberGoals = { _ in
+            [FHKGoalMemberEntity.previewItem]
+        }
+        
+        
         repository.clearCache = {}
         
-        repository.getGoals = { _ in
-            FHKGoalEntity.previewItem(count)
-        }
         
-        repository.createGoalMember = { _ in }
+        //repository.createMemberGoal = { _ in }
         
-        repository.fetchGoalMember = { memberId, isForceRefresh in
-            FHKGoalEntity.previewItem(count)
-        }
-        
-        repository.fetchGoalMemberFamily = { isForceRefresh in
-            FHKGoalEntity.previewItem(count)
-        }
-        
+//        repository.fetchGoalMember = { memberId, isForceRefresh in
+//            FHKGoalEntity.previewItem(count)
+//        }
+//        
+//        repository.fetchGoalMemberFamily = { isForceRefresh in
+//            FHKGoalEntity.previewItem(count)
+//        }
+//        
         repository.clearCache = {}
         
         return repository
     }
 }
 
-public extension FHKGoalEntity {
-    static func previewItem(_ count: Int) -> [Self] {
-        var previewItems = [FHKGoalEntity]()
-        
-        for _ in 1...count {
-            let item = FHKGoalEntity.previewItem
-            
-            previewItems.append(item)
-        }
-        return previewItems
-    }
-}
+//public extension FHKGoalEntity {
+//    static func previewItem(_ count: Int) -> [Self] {
+//        var previewItems = [FHKGoalEntity]()
+//        
+//        for _ in 1...count {
+//            let item = FHKGoalEntity.previewItem
+//            
+//            previewItems.append(item)
+//        }
+//        return previewItems
+//    }
+//}
 
 #endif

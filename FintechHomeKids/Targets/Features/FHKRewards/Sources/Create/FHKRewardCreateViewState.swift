@@ -77,6 +77,10 @@ public struct FHKRewardCreateViewState {
         "continue".localized.uppercased()
     }
     
+    public var parentEmail: String {
+        inject.fhkConfiguration.parentMail() ?? ""
+    }
+    
     var isBtnCreateRewardEnable: FHKButtonComponent.State {
         !name.isEmpty && !timeRequired.isEmpty && !coinsRequired.isEmpty && selectedDurationType != nil
         ? .enabled

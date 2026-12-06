@@ -46,28 +46,47 @@ public struct FHKGoalListScreen: View {
             }
         }
     }
-    
+
     var emptyView: some View {
-        ZStack(alignment: .bottomTrailing) {
-            ScrollView {
-                VStack(alignment: .center, spacing: 0) {
-                    
-                    LottieView(animationName: Lotties.emptySearch, loopMode: .playOnce)
-                        .frame(width: 300, height: 300)
-                    
-                    Text(viewModel.viewState.msnGoalEmpty)
-                        .multilineTextAlignment(.center)
-                        .font(.PangramSans.bold(FHKSize.size20))
-                        .foregroundColor(FHKColor.gray)
-                        .padding(.horizontal)
+        ScrollView {
+            VStack(spacing: FHKSpace.space24) {
+                Spacer()
+
+                VStack(spacing: FHKSpace.space16) {
+                    Image(systemName: "figure.2.and.child.holdinghands")
+                        .font(.system(size: 40, weight: .medium))
+                        .foregroundStyle(Color.gray.opacity(0.55))
+                        .padding(.bottom, FHKSpace.space16)
+
+                    VStack(spacing: FHKSpace.space08) {
+                        Text(viewModel.viewState.goalsEmptyCreateHint)
+                            .font(.subheadline)
+                            .foregroundStyle(Color.secondary)
+                            .multilineTextAlignment(.center)
+                            .lineSpacing(FHKSpace.space04)
+                    }
+                }
+                .padding(.horizontal, FHKSpace.space24)
+                .padding(.vertical, FHKSpace.space28)
+
+                VStack(spacing: FHKSpace.space08) {
+                    Image(systemName: "chevron.down")
+                        .font(.PangramSans.bold(FHKSize.size14))
+                        .foregroundStyle(Color.gray.opacity(0.4))
+                    Image(systemName: "chevron.down")
+                        .font(.PangramSans.bold(FHKSize.size14))
+                        .foregroundStyle(Color.gray.opacity(0.25))
+
+                    buttonCreteGoal
+                        .padding(25)
                 }
             }
-            .refreshable {
-                await viewModel.action(.fetchGoals(force: true))
-            }
-            
-            buttonCreteGoal
-                .padding(25)
+            .padding(.bottom, FHKSpace.space24)
+            .frame(maxWidth: .infinity)
+            .containerRelativeFrame(.vertical)
+        }
+        .refreshable {
+            await viewModel.action(.fetchGoals(force: true))
         }
     }
     
@@ -79,7 +98,7 @@ public struct FHKGoalListScreen: View {
         ZStack(alignment: .bottomTrailing) {
             ScrollView {
                 LazyVStack(alignment: .center, spacing: 0) {
-                    ForEach(viewModel.viewState.goalList) { goal in
+                    ForEach(viewModel.viewState.goalParentList) { goal in
                         CardView { _ in
                             print("Navegando a ....: ")
                         } content: {

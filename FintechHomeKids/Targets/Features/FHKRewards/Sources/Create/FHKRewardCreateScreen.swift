@@ -102,11 +102,7 @@ public struct FHKRewardCreateScreen: View {
                              mode: .solid,
                              action: {
                 Task {
-                    guard let infoReward = getInfoReward() else {
-                        viewModel.displayNotification(message: viewModel.viewState.msnErrorCannotCreateReward,
-                                                      type: .error)
-                        return
-                    }
+                    let infoReward = viewModel.getInfoReward()
                     await viewModel.action(.createReward(reward: infoReward))
                 }
             })
@@ -136,23 +132,6 @@ public struct FHKRewardCreateScreen: View {
                 viewModel.fhkModal.dismiss()
             })
         }
-    }
-}
-
-
-extension FHKRewardCreateScreen {
-    private func getInfoReward() -> FHKRewardEntity? {
-        guard let emailParent = viewModel.getParentMail() else {
-            viewModel.displayNotification(message: viewModel.viewState.msnWarningMissingEmail, type: .error)
-            return nil
-        }
-        
-        let timeFullSelected = "\(viewModel.viewState.timeRequired) \(viewModel.viewState.quantityTimeSelected)"
-        return FHKRewardEntity(createdAt: Date().toUTC,
-                               name: viewModel.viewState.name,
-                               timeRequiered: timeFullSelected,
-                               coinsRequiered: viewModel.viewState.coinsRequired.toIntOrZero,
-                               emailParent: emailParent)
     }
 }
 

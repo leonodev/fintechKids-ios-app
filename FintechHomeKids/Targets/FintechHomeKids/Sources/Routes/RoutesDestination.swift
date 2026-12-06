@@ -46,8 +46,8 @@ extension RoutesDestination {
         case .members:
             FHKRegisterMembersScreen()
             
-        case .memberDetail(let memberID, let myGoals, let rewardPending):
-            let goalsMember = myGoals.value(as: [FHKGoalEntity].self) ?? []
+        case .memberDetail(let memberID, let myGoalMember, let rewardPending):
+            let goalsMember = myGoalMember.value(as: [FHKGoalMemberEntity].self) ?? []
             let rewards = rewardPending.value(as: [FHKRewardCollectedEntity].self) ?? []
             FHKMemberDetailScreen(memberID, myGoals: goalsMember, myRewardPending: rewards)
             
@@ -89,7 +89,7 @@ extension RoutesDestination {
             
             
         case .startTask(let taskEntity, let memberEntity):
-            if let task = taskEntity.value(as: FHKTaskEntity.self),
+            if let task = taskEntity.value(as: FHKCreateTaskEntity.self),
                 let member = memberEntity.value(as: FHKRegistersMemberEntity.self) {
                 FHKTaskStartScreen(task: task, member: member)
             } else {

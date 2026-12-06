@@ -15,6 +15,8 @@ public struct FHKRewardEntity: DomainModelProtocol {
     public let timeRequiered: String
     public let coinsRequiered: Int
     public let emailParent: String
+    public let parentId: Int
+    public let updatedAt: String
     
     public init(
         id: Int? = nil,
@@ -22,7 +24,9 @@ public struct FHKRewardEntity: DomainModelProtocol {
         name: String,
         timeRequiered: String,
         coinsRequiered: Int,
-        emailParent: String
+        emailParent: String,
+        parentId: Int,
+        updatedAt: String
     ) {
         self.id = id
         self.createdAt = createdAt
@@ -30,6 +34,8 @@ public struct FHKRewardEntity: DomainModelProtocol {
         self.timeRequiered = timeRequiered
         self.coinsRequiered = coinsRequiered
         self.emailParent = emailParent
+        self.parentId = parentId
+        self.updatedAt = updatedAt
     }
 }
 
@@ -48,11 +54,14 @@ public extension FHKRewardEntity {
         
         for i in 1...count {
             let item = FHKRewardEntity(id: i,
-                                       createdAt: Date().toUTC,
+                                       createdAt: "2026-12-05T07:29:50.641Z",
                                        name: "Go to Karting \(i)",
                                        timeRequiered: "6 hours",
                                        coinsRequiered: 300,
-                                       emailParent: "parent@domain.com")
+                                       emailParent: "parent@domain.com",
+                                       parentId: 1,
+                                       updatedAt: "2026-12-05T07:29:50.641Z"
+            )
             
             previewItems.append(item)
         }

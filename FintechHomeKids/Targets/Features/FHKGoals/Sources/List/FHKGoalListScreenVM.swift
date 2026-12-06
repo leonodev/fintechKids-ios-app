@@ -43,17 +43,20 @@ final class FHKGoalListScreenVM: FHKCore.ViewModel {
     }
     
     func fetchGoalList(force: Bool) async {
-//        do {
-//            viewState.goalListState = .loading
-//            let goalList = try await fhkGoalsRepository.getGoals(force)
-//            viewState.goalList = goalList
-//            viewState.goalListState = !viewState.goalList.isEmpty
-//            ? .finish(result: .success)
-//            : .empty
-//        } catch {
-//            informateError(FHKGoalError.fetchListGoalFailed)
-//            viewState.goalListState = .finish(result: .error)
-//        }
+        do {
+            viewState.goalListState = .loading
+            let goalsParent = try await fhkGoalsRepository.fetchParentGoals(force)
+            viewState.goalParentList = goalsParent
+            viewState.goalListState = !viewState.goalParentList.isEmpty
+            ? .finish(result: .success)
+            : .empty
+        } catch let appError {
+            // If the Task was cancelled when the view was closed, we exit silently.
+            if appError == .cancelled { return }
+            
+            viewState.goalListState = .finish(result: .error)
+            informateError(appError)
+        }
     }
 }
 

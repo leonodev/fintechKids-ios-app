@@ -76,6 +76,10 @@ public struct FHKGoalCreateViewState {
         "duration_missing".localized.capitalizingFirstLetter()
     }
     
+    public var parentEmail: String {
+        inject.fhkConfiguration.parentMail() ?? ""
+    }
+    
     public func toastInfo(msn: String, type: ToastType) -> FHKToastInfo {
         FHKToastInfo(type: type, message: msn, hasIcon: true)
     }

@@ -89,7 +89,7 @@ final class FHKRegisterMembersScreenVM: FHKCore.ViewModel {
         viewState.registerMembersState = .loading
         
         do {
-            let members = try await fhkRepository.registerMembers(familyMembers)
+            let _ = try await fhkRepository.registerMembers(familyMembers)
             viewState.registerMembersState = .finish(result: .success)
         } catch let appError {
             // If the Task was cancelled when the view was closed, we exit silently.

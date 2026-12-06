@@ -69,59 +69,50 @@ private extension FHKGoalCreateScreenVM {
     
     func createNewGoalTime() async {
         do {
-            guard let emailParent = getParentMail(), let goalValue = getGoalValue(), let durationType = getDurationType() else {
+            guard let goalValue = getGoalValue(), let durationType = getDurationType() else {
                 return
             }
             
             viewState.goalState = .loading
-            let goal = FHKGoalMemberEntity(expirationDate: goalValue.futureDateString(unit: durationType),
-                                  name: viewState.goalName.uppercased(),
-                                  emailParent: emailParent,
-                                  value: goalValue,
-                                  measureType: durationType.value,
-                                  status: .inCurse)
+            let goal = FHKGoalParentParams(measureType: durationType.value,
+                                           emailParent: viewState.parentEmail,
+                                           name: viewState.goalName.uppercased(),
+                                           value: goalValue
+            )
             
-            try await fhkGoalsRepository.createGoal(goal)
+            let _ = try await fhkGoalsRepository.createParentGoal(goal)
             viewState.goalState = .finish(result: .success)
-        } catch {
-            informateError(FHKGoalError.createGoalFailed)
+        } catch let appError {
+            // If the Task was cancelled when the view was closed, we exit silently.
+            if appError == .cancelled { return }
+            
             viewState.goalState = .finish(result: .error)
+            informateError(appError)
         }
     }
     
     func createNewGoalCoin() async {
         do {
-            guard let emailParent = getParentMail(), let goalValue = getGoalValue() else {
+            guard let goalValue = getGoalValue() else {
                 return
             }
             
             viewState.goalState = .loading
-            let goal = FHKGoalMemberEntity(expirationDate: Date().ISO8601Format(),
-                                  name: viewState.goalName.capitalizingFirstLetter(),
-                                  emailParent: emailParent,
-                                  value: goalValue,
-                                  measureType: FHKWorkType.coins.value,
-                                  status: .inCurse)
+            let goal = FHKGoalParentParams(measureType: FHKWorkType.coins.value,
+                                           emailParent: viewState.parentEmail,
+                                           name: viewState.goalName.capitalizingFirstLetter(),
+                                           value: goalValue
+            )
             
-            try await fhkGoalsRepository.createGoal(goal)
+            let _ = try await fhkGoalsRepository.createParentGoal(goal)
             viewState.goalState = .finish(result: .success)
-//        } catch let pgError as FHKSupabaseError {
-//            informateError(pgError)
-//            viewState.goalState = .finish(result: .error)
-        } catch {
-            informateError(FHKGoalError.createGoalFailed)
+        } catch let appError {
+            // If the Task was cancelled when the view was closed, we exit silently.
+            if appError == .cancelled { return }
+            
             viewState.goalState = .finish(result: .error)
+            informateError(appError)
         }
-    }
-    
-    
-    func getParentMail() -> String? {
-        guard let emailParent = fhkConfiguration.parentMail() else {
-            displayNotification(message: viewState.msnWarningMissingEmail, type: .error)
-            return nil
-        }
-        
-        return emailParent
     }
     
     func getGoalValue() -> Int? {

@@ -208,6 +208,35 @@
         }
       }
     },
+    "goals_empty_create_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have any goals yet. Tap the + button at the bottom of the screen to start creating them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no tienes metas. Pulsa el botón + en la parte inferior de la pantalla para empezar a crearlas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n'avez pas encore d'objectifs. Appuyez sur le bouton + en bas de l'écran pour commencer à les créer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non hai ancora obiettivi. Tocca il pulsante + in basso sullo schermo per iniziare a crearli."
+          }
+        }
+      }
+    },
     "loading" : {
       "extractionState" : "manual",
       "localizations" : {

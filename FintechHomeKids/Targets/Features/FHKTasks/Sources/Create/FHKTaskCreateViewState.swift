@@ -65,6 +65,10 @@ public struct FHKTaskCreateViewState {
         "msn_success_create_task".localized.capitalizingFirstLetter()
     }
     
+    public var parentEmail: String {
+        inject.fhkConfiguration.parentMail() ?? ""
+    }
+    
     public var createTaskButtonState: FHKButtonComponent.State {
         !taskName.isEmpty && selectedDuration != nil && !rewardsTime.isEmpty && !rewardsKidsCoin.isEmpty
         ? .enabled

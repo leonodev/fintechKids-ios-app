@@ -41,11 +41,6 @@ final class FHKTasksScreenVM: FHKCore.ViewModel {
             await fetchTasksList(force: force)
         }
     }
-    
-    func getParentMail() async {
-        let email = await fhkTasksRepository.getParentMail()
-        viewState.parentEmail = email
-    }
 }
 
 private extension FHKTasksScreenVM {
@@ -54,16 +49,11 @@ private extension FHKTasksScreenVM {
         viewState.taskState = .loading
         
         do {
-            guard let emailParent = fhkConfiguration.parentMail() else {
-                viewState.taskState = .finish(result: .error)
-                return
-            }
-            
-            let taskList = try await fhkTasksRepository.fetchTasks(emailParent, force)
+            let taskList = try await fhkTasksRepository.fetchTasks(force)
             viewState.taskList = taskList
             viewState.taskState = .finish(result: .success)
         } catch {
-            informateError(FHKTaskError.fetchTaskFailed)
+            informateError(FHKAppError.fetchTaskFailed)
             viewState.taskState = .finish(result: .error)
         }
     }

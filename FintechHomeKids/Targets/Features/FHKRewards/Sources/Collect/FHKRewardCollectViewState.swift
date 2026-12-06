@@ -92,7 +92,7 @@ public struct FHKRewardCollectViewState {
         return msnAssignCollectTaskGoal
     }
     
-    public func getValueTask(type: FHKWorkType, task: FHKTaskEntity) -> Int {
+    public func getValueTask(type: FHKWorkType, task: FHKCreateTaskEntity) -> Int {
         type == .coins ? task.coinsGranted : task.timeGranted.asHours
     }
     
@@ -193,11 +193,11 @@ public struct FHKRewardCollectViewState {
     
     public var balance: FHKBalanceEntity?
     public var goalList: [FHKGoalMemberEntity] = []
-    public var goalMemberList: [FHKGoalEntity] = []
-    public var rewardCollectList: [FHKRewardEntity] = []
+    public var goalMemberList: [FHKGoalMemberEntity] = []
+    public var rewardCollectList: [FHKRewardParentEntity] = []
     public var goldenTicket: FHKGoldenTicketEntity?
     
-    func getProgress(for goalId: Int) -> FHKGoalEntity? {
+    func getProgress(for goalId: Int) -> FHKGoalMemberEntity? {
         goalMemberList.first(where: { $0.goalId == goalId })
     }
     

@@ -44,12 +44,9 @@ public struct FHKTasksScreen: View {
             }
         )
         .observeLanguage()
-        .onAppear {
-            Task {
-                await viewModel.getParentMail()
-                // Upon entering the screen, we let the repository decide (cache vs back)
-                await viewModel.action(.fetchTasks(force: false))
-            }
+        .task {
+            // Upon entering the screen, we let the repository decide (cache vs back)
+            await viewModel.action(.fetchTasks(force: false))
         }
     }
     
@@ -165,7 +162,7 @@ public struct FHKTasksScreen: View {
     }
     
     @ViewBuilder
-    private func makeLottiesView(task: FHKTaskEntity) -> some View {
+    private func makeLottiesView(task: FHKCreateTaskEntity) -> some View {
         HStack(spacing: 0) {
             Spacer()
             VStack(spacing: 0) {

@@ -45,13 +45,8 @@ enum DICompositionRoot {
         do {
             let client = try FHKSupabaseAPI.makeClient()
             
-            inject.fhkAuth = .live(client: client)
-            inject.fhkRewards = .live(supabaseClient: client)
             inject.fhkMembers = .live(supabaseClient: client)
-            inject.fhkGoal = .live(supabaseClient: client)
-            inject.fhkBalanceRepository = .live(supabaseClient: client)
             inject.fhkRegisterMembersRepository = .live(supabaseClient: client)
-            inject.fhkTasks = .live(supabaseClient: client)
         } catch {
             fatalError("❌ Critical error during dependency registration: \(error)")
         }
@@ -70,5 +65,6 @@ enum DICompositionRoot {
         inject.fhkRewardRepository = .live
         inject.fhkTasksRepository = .live
         inject.fhkForgotPasswordRepository = .live
+        inject.fhkBalanceRepository = .live
     }
 }

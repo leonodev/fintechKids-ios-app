@@ -49,5 +49,5 @@ public struct FHKTasksViewState {
     }
     
     public var taskState: State = .loaded
-    public var taskList: [FHKTaskEntity] = []
+    public var taskList: [FHKCreateTaskEntity] = []
 }

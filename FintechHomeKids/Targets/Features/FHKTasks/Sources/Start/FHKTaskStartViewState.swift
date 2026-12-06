@@ -81,7 +81,7 @@ public struct FHKTaskStartViewState {
     public var pinApproveTaskPlaceholder = "title_pin_approve_task_placeholder".localized.capitalizingFirstLetter()
     
     public var isBtnContinueEnable: FHKButtonComponent.State {
-        !approvePIN.isEmpty
+        !approvePIN.isEmpty && approvePIN.count >= 4
         ? .enabled
         : .disabled
     }
