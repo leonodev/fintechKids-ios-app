@@ -60,7 +60,7 @@ private extension FHKMemberDetailScreenVM {
         viewState.memberState = .loaded
     }
     
-    func getInfoMember(_ memberId: UUID) async -> FHKRegistersMemberEntity? {
+    func getInfoMember(_ memberId: UUID) async -> FHKMemberEntity? {
         do {
             let infoMember = try await fhkHomeRepository.fetchMemberById(memberId)
             return infoMember

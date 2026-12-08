@@ -168,5 +168,10 @@ let project = Project.makeApp(
         Scheme.makeSchemeExample(for: "FHKGoalsExample"),
         Scheme.makeSchemeExample(for: "FHKRewardsExample"),
         Scheme.makeSchemeExample(for: "FHKTasksExample")
+    ],
+    additionalFiles: [
+        .glob(pattern: .relativeToRoot("AGENTS.md")),
+        .glob(pattern: .relativeToRoot("IA/**/*.md")),
+        .glob(pattern: .relativeToRoot(".agents/skills/**/*.md"))
     ]
 )

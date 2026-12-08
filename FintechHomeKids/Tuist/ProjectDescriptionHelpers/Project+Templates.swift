@@ -13,7 +13,8 @@ public extension Project {
         packages: [Package.Dependency] = [],
         baseLanguage: String = "en",
         targets: [[Target]],
-        schemes: [Scheme] = []
+        schemes: [Scheme] = [],
+        additionalFiles: [FileElement] = []
     ) -> Project {
         return Project(
             name: name,
@@ -45,7 +46,8 @@ public extension Project {
                 defaultConfiguration: "Dev"
             ),
             targets: targets.flatMap { $0 },
-            schemes: schemes
+            schemes: schemes,
+            additionalFiles: additionalFiles
         )
     }
 }

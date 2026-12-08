@@ -33,8 +33,8 @@ public struct FHKRegisterMemberResponseDto: Decodable, Sendable {
 }
 
 public extension FHKRegisterMemberResponseDto {
-    func toDomain() -> FHKRegistersMemberEntity {
-        FHKRegistersMemberEntity(
+    func toDomain() -> FHKMemberEntity {
+        FHKMemberEntity(
             id: self.id,
             identificationUUID: self.identificationUuid,
             emailParent: self.emailParent,
@@ -48,7 +48,7 @@ public extension FHKRegisterMemberResponseDto {
     }
 }
 
-public extension FHKRegistersMemberEntity {
+public extension FHKMemberEntity {
     func toDto() -> FHKRegisterMemberResponseDto {
         FHKRegisterMemberResponseDto(id: self.id,
                                    identificationUuid: self.identificationUUID,

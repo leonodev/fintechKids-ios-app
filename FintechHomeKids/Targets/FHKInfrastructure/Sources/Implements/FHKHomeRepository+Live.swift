@@ -55,7 +55,7 @@ public extension FHKHomeRepository {
             }
             
             Logger.info("🌐 Getting Reward Collected list from backend")
-            let responseDto: [FHKMemberRewardCollectedResponseDto] = try await FHKAPI.Builder()
+            let responseDto: [FHKRewardChangeResponseDto] = try await FHKAPI.Builder()
                 .setPath(.rewards)
                 .set(urlParam: "email_parent", value: emailParent)
                 .setMethod(.GET)
@@ -72,32 +72,32 @@ public extension FHKHomeRepository {
 }
 
 private final actor HomeLiveCached {
-    var membersCache: CachedData<[FHKRegistersMemberEntity]>?
-    var rewardCollectedCache: CachedData<[FHKRewardCollectedEntity]>?
+    var membersCache: CachedData<[FHKMemberEntity]>?
+    var rewardCollectedCache: CachedData<[FHKRewardChangeEntity]>?
     
-    func getValidMembersCache(forceRefresh: Bool) async -> [FHKRegistersMemberEntity]? {
+    func getValidMembersCache(forceRefresh: Bool) async -> [FHKMemberEntity]? {
         guard !forceRefresh, let cache = membersCache, await !cache.isExpired() else {
             return nil
         }
         return cache.content
     }
     
-    func setMembersCache(_ list: [FHKRegistersMemberEntity]) {
+    func setMembersCache(_ list: [FHKMemberEntity]) {
         self.membersCache = CachedData(content: list)
     }
     
-    func getValidRewardsCache(forceRefresh: Bool) async -> [FHKRewardCollectedEntity]? {
+    func getValidRewardsCache(forceRefresh: Bool) async -> [FHKRewardChangeEntity]? {
         guard !forceRefresh, let cache = rewardCollectedCache, await !cache.isExpired() else {
             return nil
         }
         return cache.content
     }
     
-    func setRewardsCache(_ list: [FHKRewardCollectedEntity]) {
+    func setRewardsCache(_ list: [FHKRewardChangeEntity]) {
         self.rewardCollectedCache = CachedData(content: list)
     }
     
-    func getMember(by identificationUUID: UUID) -> FHKRegistersMemberEntity? {
+    func getMember(by identificationUUID: UUID) -> FHKMemberEntity? {
         membersCache?.content.first(where: { $0.identificationUUID == identificationUUID })
     }
 }

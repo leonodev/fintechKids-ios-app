@@ -20,7 +20,7 @@ public extension FHKBalanceRepository {
         
         repository.fetchBalance = { memberId throws(FHKAppError) in
             let responseDto: FHKBalanceResponseDto = try await FHKAPI.Builder()
-                .setPath(.balance)
+                .setPath(.balance, pathParam: memberId.uuidString.lowercased())
                 .setUrlParams(["member_id": memberId.uuidString,
                                "email_parent": emailParent
                 ])
@@ -41,10 +41,6 @@ public extension FHKBalanceRepository {
             
                
             return responseDto.toDomain()
-        }
-        
-        repository.sendGoldenTicket = { data throws(FHKAppError) in
-            //try await balance.sendGoldenTicket(data: data)
         }
         
         return repository

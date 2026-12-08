@@ -17,7 +17,7 @@ public enum RoutesDestination: NavigationDestination {
     case createMembers
     case listRewards
     case createRewards
-    case collectReward(collectEntity: AnyHashableSendable, memberEntity: AnyHashableSendable)
+    case collectReward(params: AnyHashableSendable, memberEntity: AnyHashableSendable)
     case listGoals
     case tasks(member: AnyHashableSendable? = nil, isFromChildSelection: Bool = false)
     case startTask(taskEntity: AnyHashableSendable, memberEntity: AnyHashableSendable)
@@ -64,7 +64,7 @@ public enum RoutesDestination: NavigationDestination {
         case .language: return "language"
         case .login: return "login"
         case .register: return "register"
-        case .forgotPassword: return "forgotPassword"   
+        case .forgotPassword: return "forgotPassword"
         case .home: return "home"
         case .createMembers: return "createMembers"
         case .listRewards: return "listRewards"

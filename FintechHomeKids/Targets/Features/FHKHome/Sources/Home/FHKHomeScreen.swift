@@ -140,8 +140,8 @@ public struct FHKHomeScreen: View {
                         FHKRewardCollectCard.skeletons(count: 3, style: .glass)
                         
                     case .loaded, .disabled:
-                        ForEach(viewModel.rewardsCollectedMemberList) { ticket in
-                            getRewardCollectCardLoaded(ticket: ticket)
+                        ForEach(viewModel.rewardsCollectedMemberList, id: \.memberReward.id) { ticket in
+                            getRewardCollectCardLoaded(reward: ticket)
                                 .isHidden(viewModel.rewardsCollectedMemberList.isEmpty)
                         }
                         
@@ -270,7 +270,7 @@ public struct FHKHomeScreen: View {
 
 private extension FHKHomeScreen {
     
-    func getMemberLoaded(member: FHKRegistersMemberEntity) -> FHKMemberItem {
+    func getMemberLoaded(member: FHKMemberEntity) -> FHKMemberItem {
         FHKMemberItem(id: viewModel.getId(member: member),
                       avatarName: viewModel.getAvatarMember(member: member),
                       nameMember: viewModel.getNameMember(member: member),
@@ -287,14 +287,14 @@ private extension FHKHomeScreen {
         
     }
     
-    func getRewardCollectCardLoaded(ticket: FHKRewardCollectedEntity) -> FHKRewardCollectCard {
+    func getRewardCollectCardLoaded(reward: FHKRewardChangeEntity) -> FHKRewardCollectCard {
         FHKRewardCollectCard(state: .loaded,
                              style: .glass,
-                             id: ticket.id,
-                             memberName: ticket.member.memberName,
-                             avatarName: ticket.member.avatarName,
-                             taskName: ticket.taskName,
-                             rewardName: ticket.nameReward,
+                             id: reward.memberReward.id,
+                             memberName: reward.memberReward.member.memberName,
+                             avatarName: reward.memberReward.member.avatarName,
+                             taskName: reward.memberReward.nameTask ?? "-",
+                             rewardName: reward.memberReward.nameReward,
                              titleBtnPay: viewModel.viewState.titleBtnPay)
     }
 }

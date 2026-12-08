@@ -78,6 +78,10 @@ public struct FHKTaskStartViewState {
         "msn_pin_approve_wrong".localized.capitalizingFirstLetter()
     }
     
+    public var parentEmail: String {
+        inject.fhkConfiguration.parentMail() ?? ""
+    }
+    
     public var pinApproveTaskPlaceholder = "title_pin_approve_task_placeholder".localized.capitalizingFirstLetter()
     
     public var isBtnContinueEnable: FHKButtonComponent.State {

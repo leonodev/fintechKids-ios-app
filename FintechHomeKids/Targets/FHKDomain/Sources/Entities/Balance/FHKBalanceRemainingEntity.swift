@@ -9,12 +9,12 @@ import Foundation
 
 public struct FHKBalanceRemainingEntity: Equatable {
     public let memberId: UUID
-    public let collectReward: FHKRewardReceivedEntity
+    public let collectReward: FHKRewardChangeParams
     public let goal: FHKGoalMemberEntity
     
     public init(
         memberId: UUID,
-        collectReward: FHKRewardReceivedEntity,
+        collectReward: FHKRewardChangeParams,
         goal: FHKGoalMemberEntity
     ) {
         self.memberId = memberId

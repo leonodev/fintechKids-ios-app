@@ -15,13 +15,13 @@ public struct FHKRewardCollectScreen: View {
     @Router private var router: NavigationRouter<RoutesDestination>
     
     @State private var isAcceptConditions: Bool = false
-    @State private var selectedGoalID: Int?
+    @State private var selectedGoalID: Int = 0
     
-    let collectEntity: FHKRewardReceivedEntity
-    let memberEntity: FHKRegistersMemberEntity
+    let changeParams: FHKRewardPrepareChangeParams
+    let memberEntity: FHKMemberEntity
     
-    public init(collectEntity: FHKRewardReceivedEntity, memberEntity: FHKRegistersMemberEntity) {
-        self.collectEntity = collectEntity
+    public init(changeParams: FHKRewardPrepareChangeParams, memberEntity: FHKMemberEntity) {
+        self.changeParams = changeParams
         self.memberEntity = memberEntity
         self._viewModel = State(initialValue: FHKRewardCollectScreenVM())
     }
@@ -57,11 +57,12 @@ public struct FHKRewardCollectScreen: View {
         }
         .onAppear {
             Task {
-                async let fetchBalance: () = viewModel.action(.fetchBalance(memberId: memberEntity.identificationUUID))
-                async let fetchGoals: () = viewModel.action(.fetchGoals(force: false))
-                async let fetchGoalsMember: () = viewModel.action(.fetchMemberGoals(memberId: memberEntity.identificationUUID, force: false))
-                async let fetchRewards: () = viewModel.action(.fetchRewards(force: false))
-                await _ = (fetchBalance, fetchGoals, fetchGoalsMember, fetchRewards)
+                async let fetchMyBalance: () = viewModel.action(.fetchBalance(memberId: memberEntity.identificationUUID))
+                async let fetchParentGoals: () = viewModel.action(.fetchParentGoals(force: false))
+                async let fetchMyMemberGoals: () = viewModel.action(.fetchMemberUniqueGoals(memberId: memberEntity.identificationUUID,
+                                                                                            force: false))
+                async let fetchParentRewards: () = viewModel.action(.fetchRewards(force: false))
+                await _ = (fetchMyBalance, fetchParentGoals, fetchMyMemberGoals, fetchParentRewards)
             }
         }
     }
@@ -72,7 +73,7 @@ public struct FHKRewardCollectScreen: View {
     
     var loadedView: some View {
         VStack {
-            switch (collectEntity.receiveRewardType, collectEntity.rewardType) {
+            switch (changeParams.destinationType, changeParams.workType) {
                 
             case (.sendToSavings, .time):
                 FHKTimeBadge(amount: "\(viewModel.viewState.balance?.timeObtained ?? "0")")
@@ -103,31 +104,44 @@ public struct FHKRewardCollectScreen: View {
                 }
 
             case (.assignToGoal, _):
-                checkEmpty(viewModel.viewState.goalList, msn: viewModel.viewState.msnGoalEmpty) {
-                    //makeGoalsView()
-                    EmptyView()
-                        .task { await viewModel.action(.filterGoals(model: collectEntity)) }
+                checkEmpty(viewModel.viewState.goalParentList, msn: viewModel.viewState.msnGoalEmpty) {
+                    makeGoalsView()
+                        .task { await viewModel.action(.filterGoals(params: changeParams)) }
                 }
             }
         }
     }
     
     private var continueButtonView: some View {
-        FHKButtonPrimary(title: viewModel.viewState.titleButtonColletTask(collectType: collectEntity.receiveRewardType),
+        FHKButtonPrimary(title: viewModel.viewState.titleButtonColletTask(
+            collectType: changeParams.destinationType),
                          textColor: FHKColor.lunarSand,
                          style: .outlined,
                          state: isAcceptConditions ? .enabled : .disabled,
                          mode: .solid,
                          action: {
             Task {
-                switch collectEntity.rewardType {
+                
+                switch changeParams.workType {
                 case .coins:
-                    let balanceWithKidsCoins = FHKBalanceKidsCoinsEntity(memberId: memberEntity.identificationUUID, coinsObtained: collectEntity.task.coinsGranted)
-                    await viewModel.action(.updateCoinsBalance(balance: balanceWithKidsCoins))
+                    break
+//                    let newCoinsValue = viewModel.getCoinsValueUpdated(coinsGranted: changeParams.task.coinsGranted)
+//                    let timerValueCurrent = viewModel.viewState.balance?.timeObtained ?? "00:00:00"
+//                    
+//                    let params = FHKUpdateBalanceParams(memberID: memberEntity.identificationUUID,
+//                                                        coinsObtained: newCoinsValue,
+//                                                        timeObtained: timerValueCurrent)
+//                    await viewModel.action(.updateBalance(params: params))
                     
                 case .time:
-                    let balanceWithTime = FHKBalanceTimeEntity(memberId: memberEntity.identificationUUID, timeObtained: collectEntity.task.timeGranted)
-                    await viewModel.action(.updateTimeBalance(balance: balanceWithTime))
+                    break
+//                    let newTimerValue = viewModel.getTimeValueUpdated(timeGranted: collectParams.task.timeGranted)
+//                    let coinsValueCurrent = viewModel.viewState.balance?.coinsObtained ?? 0
+//                    
+//                    let params = FHKUpdateBalanceParams(memberID: memberEntity.identificationUUID,
+//                                                        coinsObtained: coinsValueCurrent,
+//                                                        timeObtained: newTimerValue)
+//                    await viewModel.action(.updateBalance(params: params))
                 }
             }
         })
@@ -148,28 +162,27 @@ public struct FHKRewardCollectScreen: View {
     }
     
     // MARK: Goals Views
-//    @ViewBuilder
-//    private func makeGoalsView() -> some View {
-//        ZStack(alignment: .bottomTrailing) {
-//            ScrollView {
-//                LazyVStack(alignment: .center, spacing: 0) {
-//                    ForEach(viewModel.viewState.goalList) { goal in
-//                        CardView(data: goal,
-//                                    isSelected: selectedGoalID == goal.id,
-//                                    action: { _ in
-//                            if !viewModel.viewState.isGoalCompleted(goalId: goal.id) {
-//                                self.selectedGoalID = goal.id
-//                                viewModel.fhkModal.show(onDismiss: {},
-//                                                        content: {
-//                                    FHKConfirmationView(message: viewModel.viewState.msnAssigCollectTaskToGoal(
-//                                        collectModel: collectEntity,
-//                                        goal: goal),
-//                                                        confirmButtonText: viewModel.viewState.titleBtnOk,
-//                                                        cancelButtonText: viewModel.viewState.titleBtnCancel,
-//                                                        confirmAction: {
-//                                        Task {
-//                                            viewModel.fhkModal.dismiss()
-//                                            
+    @ViewBuilder
+    private func makeGoalsView() -> some View {
+        ZStack(alignment: .bottomTrailing) {
+            ScrollView {
+                LazyVStack(alignment: .center, spacing: 0) {
+                    ForEach(viewModel.viewState.goalParentList) { goal in
+                        CardView(data: goal,
+                                 isSelected: selectedGoalID == goal.id,
+                                    action: { _ in
+                            if !viewModel.viewState.isGoalCompleted(goalId: goal.id) {
+                                self.selectedGoalID = goal.id
+                                viewModel.fhkModal.show(onDismiss: {},
+                                                        content: {
+                                    FHKConfirmationView(message: viewModel.viewState.msnAssigCollectTaskToGoal(
+                                        collectModel: changeParams),
+                                                        confirmButtonText: viewModel.viewState.titleBtnOk,
+                                                        cancelButtonText: viewModel.viewState.titleBtnCancel,
+                                                        confirmAction: {
+                                        Task {
+                                            viewModel.fhkModal.dismiss()
+                                            
 //                                            guard let goalMember = viewModel.getGoalMemberEntity(goal: goal,
 //                                                                                                 member: memberEntity,
 //                                                                                                 collect: collectEntity) else { return }
@@ -179,85 +192,85 @@ public struct FHKRewardCollectScreen: View {
 //                                                                                          collectReward: collectEntity,
 //                                                                                          goal: goal)
 //                                            await viewModel.action(.proccessRemainingBalance(remainingBalance))
-//                                        }
-//                                    },
-//                                                        cancelAction: {
-//                                        viewModel.fhkModal.dismiss()
-//                                    })
-//                                })
-//                            }
-//                        },
-//                                    content: {
+                                        }
+                                    },
+                                                        cancelAction: {
+                                        viewModel.fhkModal.dismiss()
+                                    })
+                                })
+                            }
+                        },
+                                    content: {
 //                            goalContentCardView(goal: goal,
 //                                                isContentDisabled: viewModel.viewState.isGoalCompleted(goalId: goal.id))
-//                        })
-//                        .padding()
-//                    }
-//                }
-//            }
-//            .refreshable {
-//                await viewModel.action(.fetchGoals(force: true))
-//            }
-//        }
-//    }
+                        })
+                        .padding()
+                    }
+                }
+            }
+            .refreshable {
+                await viewModel.action(.fetchParentGoals(force: true))
+            }
+        }
+    }
     
-//    @ViewBuilder
-//    private func goalContentCardView(goal: FHKGoalMemberEntity, isContentDisabled: Bool) -> some View {
-//        VStack(alignment: .leading) {
-//            DescriptionCardView(title: goal.name.uppercased(),
-//                                description: "",
-//                                isEnable: !isContentDisabled)
-//            
-//            ZStack(alignment: .topTrailing) {
-//                HStack(spacing: 0) {
-//                    Spacer()
-//                    LottieView(animationName: viewModel.viewState.getLottieAnimation(measureType: goal.measureType),
-//                               loopMode: .playOnce,
-//                               contentMode: .topLeft)
-//                    .frame(width: 200,
-//                           height: viewModel.viewState.getHeightImageCard(measureType: goal.measureType))
-//                }
-//                .padding(.top, -100)
-//                .padding(.trailing, -100)
-//            }
-//            
-//            VStack(alignment: .leading) {
-//                Text("\(goal.value)")
-//                    .font(.PangramSans.bold(FHKSize.size24))
-//                    .foregroundColor(isContentDisabled
-//                                     ? FHKColor.gray.opacity(0.5)
-//                                     : FHKColor.warning)
-//                
-//                if let progress = viewModel.viewState.getProgress(for: goal.id ?? 0) {
-//                    FHKProgressBarView(
-//                        current: Double(progress.accumulatedValue),
-//                        total: Double(progress.rewardsSystemValue),
-//                        workType: goal.measureType,
-//                        color: FHKColor.indigo.opacity(0.7),
-//                        isDisabled: isContentDisabled
-//                    )
-//                    .padding(.vertical, 8)
-//                }
-//                
-//                Text(collectEntity.rewardType == .time
-//                     ? "\(goal.measureType.capitalized)"
-//                     : "Kids\(goal.measureType.capitalized)"
-//                )
-//                .font(.PangramSans.bold(FHKSize.size24))
-//                .foregroundColor(isContentDisabled
-//                                 ? FHKColor.gray.opacity(0.5)
-//                                 : FHKColor.indigo.opacity(0.7))
-//                
-//                Text(viewModel.viewState.getMassageGoalCard(measureType: goal.measureType))
-//                    .font(.PangramSans.bold(FHKSize.size16))
-//                    .foregroundColor(isContentDisabled
-//                                     ? FHKColor.gray.opacity(0.5)
-//                                     : FHKColor.indigo.opacity(0.6))
-//                    .padding(.top, 8)
-//            }
-//            .padding(.top, -50)
-//        }
-//    }
+    @ViewBuilder
+    private func goalContentCardView(goalParent: FHKGoalParentEntity, isContentDisabled: Bool) -> some View {
+        VStack(alignment: .leading) {
+            DescriptionCardView(title: goalParent.name.uppercased(),
+                                description: "",
+                                isEnable: !isContentDisabled)
+            
+            ZStack(alignment: .topTrailing) {
+                HStack(spacing: 0) {
+                    Spacer()
+                    LottieView(animationName: viewModel.viewState.getLottieAnimation(measureType: goalParent.measureType),
+                               loopMode: .playOnce,
+                               contentMode: .topLeft)
+                    .frame(width: 200,
+                           height: viewModel.viewState.getHeightImageCard(measureType: goalParent.measureType))
+                }
+                .padding(.top, -100)
+                .padding(.trailing, -100)
+            }
+            
+            VStack(alignment: .leading) {
+                Text("\(goalParent.value)")
+                    .font(.PangramSans.bold(FHKSize.size24))
+                    .foregroundColor(isContentDisabled
+                                     ? FHKColor.gray.opacity(0.5)
+                                     : FHKColor.warning)
+                
+                if let progress = viewModel.viewState.getProgress(for: goalParent.id) {
+                    FHKProgressBarView(
+                        current: Double(progress.accumulatedValue),
+                        total: Double(progress.rewardsSystemValue),
+                        workType: goalParent.measureType,
+                        color: FHKColor.indigo.opacity(0.7),
+                        isDisabled: isContentDisabled
+                    )
+                    .padding(.vertical, 8)
+                }
+                
+                Text(changeParams.workType == .time
+                     ? "\(goalParent.measureType.capitalized)"
+                     : "Kids\(goalParent.measureType.capitalized)"
+                )
+                .font(.PangramSans.bold(FHKSize.size24))
+                .foregroundColor(isContentDisabled
+                                 ? FHKColor.gray.opacity(0.5)
+                                 : FHKColor.indigo.opacity(0.7))
+                
+                Text(viewModel.viewState.getMassageGoalCard(measureType: goalParent.measureType))
+                    .font(.PangramSans.bold(FHKSize.size16))
+                    .foregroundColor(isContentDisabled
+                                     ? FHKColor.gray.opacity(0.5)
+                                     : FHKColor.indigo.opacity(0.6))
+                    .padding(.top, 8)
+            }
+            .padding(.top, -50)
+        }
+    }
     
     @ViewBuilder
     private func makeEmptyView(msn: String) -> some View {
@@ -276,7 +289,7 @@ public struct FHKRewardCollectScreen: View {
                 }
             }
             .refreshable {
-                switch collectEntity.receiveRewardType {
+                switch changeParams.destinationType {
                 case .sendToSavings:
                     break
                     
@@ -284,7 +297,7 @@ public struct FHKRewardCollectScreen: View {
                     await viewModel.action(.fetchRewards(force: true))
                     
                 case .assignToGoal:
-                    await viewModel.action(.fetchGoals(force: true))
+                    await viewModel.action(.fetchParentGoals(force: true))
                 }
             }
         }
@@ -297,27 +310,27 @@ public struct FHKRewardCollectScreen: View {
             ScrollView {
                 LazyVStack(alignment: .center, spacing: 0) {
                     ForEach(viewModel.viewState.rewardCollectList) { reward in
-                        
-                        let taskHours = collectEntity.task.timeGranted.asHours
-                        let isValid = taskHours >= reward.requiredHours
-                        
-                        if isValid {
-                            CardView(data: reward,
-                                        isSelected: true,
-                                        action: { item in
-                                            print(item?.name ?? "-")
-                                        },
-                                        content: {
-                                VStack(alignment: .leading) {
-                                    DescriptionCardView(title: reward.name.uppercased(),
-                                                        description: "")
-                                    
-                                    
-                                   makeRewardItemView(item: reward, type: .time)
-                                }
-                            })
-                            .padding()
-                        }
+                        Text("-----")
+//                        let taskHours = collectParams.task.timeGranted.asHours
+//                        let isValid = taskHours >= reward.requiredHours
+//                        
+//                        if isValid {
+//                            CardView(data: reward,
+//                                        isSelected: true,
+//                                        action: { item in
+//                                            print(item?.name ?? "-")
+//                                        },
+//                                        content: {
+//                                VStack(alignment: .leading) {
+//                                    DescriptionCardView(title: reward.name.uppercased(),
+//                                                        description: "")
+//                                    
+//                                    
+//                                   makeRewardItemView(item: reward, type: .time)
+//                                }
+//                            })
+//                            .padding()
+//                        }
                     }
                 }
                 .padding(.top)
@@ -334,21 +347,22 @@ public struct FHKRewardCollectScreen: View {
             ScrollView {
                 LazyVStack(alignment: .center, spacing: 0) {
                     ForEach(viewModel.viewState.rewardCollectList) { reward in
-                        let taskCoins = collectEntity.task.coinsGranted
-                        let isValid = taskCoins >= reward.coinsRequiered
-                        
-                        if isValid {
-                            CardView { _ in } content: {
-                                VStack(alignment: .leading) {
-                                    DescriptionCardView(title: reward.name.uppercased(),
-                                                        description: "")
-                                    
-                                    
-                                    makeRewardItemView(item: reward, type: .coins)
-                                }
-                            }
-                            .padding()
-                        }
+                        Text("|||||")
+//                        let taskCoins = collectParams.task.coinsGranted
+//                        let isValid = taskCoins >= reward.coinsRequiered
+//                        
+//                        if isValid {
+//                            CardView { _ in } content: {
+//                                VStack(alignment: .leading) {
+//                                    DescriptionCardView(title: reward.name.uppercased(),
+//                                                        description: "")
+//                                    
+//                                    
+//                                    makeRewardItemView(item: reward, type: .coins)
+//                                }
+//                            }
+//                            .padding()
+//                        }
                     }
                 }
                 .padding(.top)
@@ -396,18 +410,18 @@ public struct FHKRewardCollectScreen: View {
                                     confirmButtonText: "SI",
                                     cancelButtonText: "NO",
                                     confirmAction: {
-                    Task {
-                        let ticketData = FHKGoldenTicketParamsEntity(
-                            recipientName: memberEntity.memberName,
-                            taskDescription: collectEntity.task.name,
-                            reward: item.name,
-                            emailTo: viewModel.parentMail ?? "",
-                            memberId: memberEntity.identificationUUID,
-                            claimedValue: collectValue
-                        )
-                        viewModel.fhkModal.dismiss()
-                        await viewModel.action(.collectSendTicketGold(ticket: ticketData))
-                    }
+//                    Task {
+//                        let ticketData = FHKGoldenTicketParamsEntity(
+//                            recipientName: memberEntity.memberName,
+//                            taskDescription: collectParams.task.name,
+//                            reward: item.name,
+//                            emailTo: viewModel.parentMail ?? "",
+//                            memberId: memberEntity.identificationUUID,
+//                            claimedValue: collectValue
+//                        )
+//                        viewModel.fhkModal.dismiss()
+//                        await viewModel.action(.collectSendTicketGold(ticket: ticketData))
+//                    }
                 },
                                     cancelAction: {
                     viewModel.fhkModal.dismiss()
@@ -420,15 +434,15 @@ public struct FHKRewardCollectScreen: View {
     private func modalInformationView(isSuccess: Bool) -> some View {
         VStack(alignment: .leading, spacing: FHKSpace.space08) {
             FHKInformationView(message: isSuccess
-                               ? viewModel.viewState.msnColletTaskSuccess(collectType: collectEntity.receiveRewardType)
+                               ? viewModel.viewState.msnColletTaskSuccess(collectType: changeParams.destinationType)
                                : viewModel.viewState.msnUpdateBalanceFail,
                                type: isSuccess ? .success : .error,
-                               confirmButtonText: viewModel.viewState.titleButtonColletTask(collectType: collectEntity.receiveRewardType),
+                               confirmButtonText: viewModel.viewState.titleButtonColletTask(collectType: changeParams.destinationType),
                                 confirmAction: {
                 viewModel.fhkModal.dismiss()
                 router.popTo(.home)
                 
-                if case .changeByRewards = collectEntity.receiveRewardType,
+                if case .changeByRewards = changeParams.destinationType,
                    let info = viewModel.viewState.goldenTicket {
                     router.navigate(to: .presentGoldenTicket(payload: info.asPayload), style: .fullScreenCover)
                 }
@@ -439,7 +453,7 @@ public struct FHKRewardCollectScreen: View {
     private var bannerPathView: some View {
         VStack {
             CardView { _ in } content: {
-                viewModel.viewState.imageBanner(type: collectEntity.rewardType)
+                viewModel.viewState.imageBanner(type: changeParams.workType)
                     .scaledToFit()
             }
             .padding()
@@ -455,7 +469,7 @@ public struct FHKRewardCollectScreen: View {
     }
     
     private var msnInformativeView: some View {
-        msnInformative(msn: viewModel.viewState.getTitleTypeReceive(collectModel: collectEntity))
+        msnInformative(msn: viewModel.viewState.getTitleTypeReceive(collectModel: changeParams))
     }
     
     @ViewBuilder
@@ -470,9 +484,14 @@ public struct FHKRewardCollectScreen: View {
 // Para ver unicamente la pantalla
 #Preview("Design / Isolated UI") {
     FHKPreview {
-        FHKRewardCollectScreen(collectEntity: FHKRewardReceivedEntity.previewItemCoinAsignedToGoal,
-                               memberEntity: FHKRegistersMemberEntity.previewItem)
-            .withPreviewRouter()
+        FHKRewardCollectScreen(changeParams: FHKRewardPrepareChangeParams(
+            memberId: UUID(),
+            parentEmail: "parent@domain.com",
+            workType: .coins,
+            destinationType: .assignToGoal
+        ),
+                               memberEntity: FHKMemberEntity.previewItem)
+        .withPreviewRouter()
     }
 }
 

@@ -17,11 +17,11 @@ public struct FHKMemberDetailScreen: View {
     @Router private var router: NavigationRouter<RoutesDestination>
     private var memberID: UUID
     private var myGoals: [FHKGoalMemberEntity]
-    private var myRewardPending: [FHKRewardCollectedEntity]
+    private var myRewardPending: [FHKRewardChangeEntity]
     
     public init(_ memberID: UUID,
                 myGoals: [FHKGoalMemberEntity] = [],
-                myRewardPending: [FHKRewardCollectedEntity] = []) {
+                myRewardPending: [FHKRewardChangeEntity] = []) {
         self._viewModel = State(initialValue: FHKMemberDetailScreenVM())
         self.memberID = memberID
         self.myGoals = myGoals
@@ -134,14 +134,14 @@ public struct FHKMemberDetailScreen: View {
         CardView { _ in } content: {
             HStack(spacing: FHKSpace.space16) {
                 
-               
+                
                 FHKCoinBadge(
                     amount: "\(viewModel.viewState.balance?.coinsObtained ?? 0)")
                 
                 
                 FHKTimeBadge(
                     amount: "\(viewModel.viewState.balance?.timeObtained ?? "0")")
-               
+                
             }
         }
     }
@@ -210,11 +210,13 @@ public struct FHKMemberDetailScreen: View {
                 LazyHStack {
                     ForEach(myRewardPending) { reward in
                         
-                        let gradient = viewModel.viewState.cardGradients[reward.id % viewModel.viewState.cardGradients.count]
-
-                        RewardCardView(id: reward.id,
+                        let gradient = viewModel.viewState.cardGradients[
+                            reward.memberReward.id % viewModel.viewState.cardGradients.count
+                        ]
+                        
+                        RewardCardView(id: reward.memberReward.id,
                                        state: .loaded,
-                                       title: reward.taskName,
+                                       title: reward.memberReward.nameTask ?? "-",
                                        bgGradient: gradient
                         )
                         .padding(.horizontal, FHKSpace.space08)
@@ -237,7 +239,7 @@ public struct FHKMemberDetailScreen: View {
     FHKPreview {
         FHKMemberDetailScreen(UUID(),
                               myGoals: [FHKGoalMemberEntity.previewItem],
-                              myRewardPending: FHKRewardCollectedEntity.previewItem(2))
+                              myRewardPending: [FHKRewardChangeEntity.previewItem])
             .withPreviewRouter()
     }
 }

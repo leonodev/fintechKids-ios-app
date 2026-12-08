@@ -7,17 +7,17 @@
 
 public struct FHKRewardParentParams: Sendable, Equatable, Encodable {
     public let name: String
-    public let timeTequired: String
+    public let timeRequired: String
     public let coinsRequired: Int
     public let emailParent: String
     
     public init(name: String,
-                timeTequired: String,
+                timeRequired: String,
                 coinsRequired: Int,
                 emailParent: String
     ) {
         self.name = name
-        self.timeTequired = timeTequired
+        self.timeRequired = timeRequired
         self.coinsRequired = coinsRequired
         self.emailParent = emailParent
     }

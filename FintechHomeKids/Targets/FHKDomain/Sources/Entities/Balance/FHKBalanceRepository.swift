@@ -22,11 +22,6 @@ public struct FHKBalanceRepository: Sendable {
         throw FHKAppError.unknown
     }
     
-    public var sendGoldenTicket:
-    @Sendable(FHKGoldenTicketParamsEntity) async throws(FHKAppError) -> Void = { _ in
-        throw FHKAppError.unknown
-    }
-    
     public init () {}
 }
 
@@ -57,7 +52,7 @@ extension FHKBalanceRepository {
         preview.updateBalance = { _, _ in
             FHKBalanceEntity.previewItem
         }
-        
+
         return preview
     }
 }

@@ -16,11 +16,11 @@ public extension FHKRewardRepository {
     static var live: Self {
         let cache = RewardLiveCached()
         var rewardsRepository = Self()
-        //let emailParent = inject.fhkConfiguration.parentMail() ?? ""
+        let emailParent = inject.fhkConfiguration.parentMail() ?? ""
         
         /// Create a new reward by parent
         rewardsRepository.createParentReward = { params throws(FHKAppError) in
-            let responseDto: FHKCreateRewardParentResponseDto = try await FHKAPI.Builder()
+            let responseDto: FHKRewardParentResponseDto = try await FHKAPI.Builder()
                 .setPath(.rewardsParent)
                 .setBody(body: params.toDto())
                 .setMethod(.POST)
@@ -38,7 +38,8 @@ public extension FHKRewardRepository {
             }
             
             Logger.info("🌐 Getting Rewards list from backend")
-            let responseDto: [FHKCreateRewardParentResponseDto] = try await FHKAPI.Builder()
+            let responseDto: [FHKRewardParentResponseDto] = try await FHKAPI.Builder()
+                .set(urlParam: "email_parent", value: emailParent)
                 .setPath(.rewardsParent)
                 .setMethod(.GET)
                 .build()
@@ -47,6 +48,18 @@ public extension FHKRewardRepository {
             await cache.setRewardsParentCache(responseDto.map { $0.toDomain() })
             return responseDto.map { $0.toDomain() }
         }
+        
+        rewardsRepository.changeMemberReward = { params throws(FHKAppError) in
+            let responseDto: FHKRewardChangeResponseDto = try await FHKAPI.Builder()
+                .setPath(.collectRewardMember)
+                .setBody(body: params.toDto())
+                .setMethod(.POST)
+                .build()
+                .execute()
+            
+            return responseDto.toDomain()
+        }
+        
         
         rewardsRepository.clearCache = {
             await cache.clearCache()

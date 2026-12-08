@@ -13,7 +13,7 @@ public extension String {
         (["month", "mes", "mois", "mesi"], 720),
         (["week", "seman", "semain", "settim"], 168),
         (["day", "día", "dia", "jour", "giorn"], 24),
-        (["hour", "hora", "heur", "ore"], 1)
+        (["hour", "hora", "ora", "heur", "ore"], 1)
     ]
     
     var toIntOrZero: Int {
@@ -21,7 +21,13 @@ public extension String {
     }
     
     var asHours: Int {
-        let time = self.lowercased()
+        let time = self.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        if time.contains(":") {
+            let firstPart = time.split(separator: ":").first ?? "0"
+            return Int(firstPart) ?? 0
+        }
+        
         // Extraemos solo los números
         let value = Int(time.filter { $0.isNumber }) ?? 0
         

@@ -39,8 +39,8 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
     
     
     // Other Properties
-    public var familyMembersList: [FHKRegistersMemberEntity] = []
-    public var rewardsCollectedMemberList: [FHKRewardCollectedEntity] = []
+    public var familyMembersList: [FHKMemberEntity] = []
+    public var rewardsCollectedMemberList: [FHKRewardChangeEntity] = []
     public var goalMemberList: [FHKGoalMemberEntity] = []
     
     
@@ -70,15 +70,15 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
         }
     }
     
-    func getNameMember(member: FHKRegistersMemberEntity) -> String {
+    func getNameMember(member: FHKMemberEntity) -> String {
         member.memberName
     }
     
-    func getAvatarMember(member: FHKRegistersMemberEntity) -> String {
+    func getAvatarMember(member: FHKMemberEntity) -> String {
         member.avatarName
     }
     
-    func getId(member: FHKRegistersMemberEntity) -> UUID {
+    func getId(member: FHKMemberEntity) -> UUID {
         member.identificationUUID
     }
     
@@ -86,8 +86,8 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
         goalMemberList.filter {$0.memberId == memberId}
     }
     
-    func getListRewardForMember(memberId: UUID) -> [FHKRewardCollectedEntity] {
-        rewardsCollectedMemberList.filter {$0.member.identificationUUID == memberId}
+    func getListRewardForMember(memberId: UUID) -> [FHKRewardChangeEntity] {
+        rewardsCollectedMemberList.filter {$0.memberReward.member.identificationUUID == memberId}
     }
     
     func isContentDataFamilyEmpty() async {

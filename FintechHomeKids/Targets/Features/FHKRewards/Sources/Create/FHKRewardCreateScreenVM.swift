@@ -54,7 +54,7 @@ final class FHKRewardCreateScreenVM: FHKCore.ViewModel {
         let timeFullSelected = "\(viewState.timeRequired) \(viewState.quantityTimeSelected)"
         
         return FHKRewardParentParams(name: viewState.name,
-                                     timeTequired: timeFullSelected,
+                                     timeRequired: timeFullSelected,
                                      coinsRequired: viewState.coinsRequired.toIntOrZero,
                                      emailParent: viewState.parentEmail
         )

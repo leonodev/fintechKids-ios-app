@@ -14,32 +14,32 @@ import FHKCore
 @MainActor
 public struct FHKRewardCollectViewState {
     
-    public func getTitleTypeReceive(collectModel: FHKRewardReceivedEntity) -> String {
+    public func getTitleTypeReceive(collectModel: FHKRewardPrepareChangeParams) -> String {
         
-        switch collectModel.receiveRewardType {
-        case .sendToSavings where collectModel.rewardType == .coins:
-            let msn = "msn_saving_coins".localized
-            return "\(msn) \(collectModel.task.coinsGranted) KidsCoins"
-            
-        case .sendToSavings where collectModel.rewardType == .time:
-            let msn = "msn_saving_time".localized
-            return "\(msn) \(collectModel.task.timeGranted)"
-            
-        case .changeByRewards where collectModel.rewardType == .coins:
-            let msn = "msn_change_rewards_by_coins".localized
-            return "\(collectModel.task.coinsGranted) KidsCoins \(msn)"
-            
-        case .changeByRewards where collectModel.rewardType == .time:
-            let msn = "msn_change_rewards_by_time".localized
-            return "\(collectModel.task.timeGranted) \(msn)"
-            
-        case .assignToGoal where collectModel.rewardType == .coins:
-            let msnCoins = "msn_change_goals_by_coins".localized
-            return "\(msnCoins)\(collectModel.task.coinsGranted) KidsCoins".capitalizingFirstLetter()
-            
-        case .assignToGoal where collectModel.rewardType == .time:
-            let msnTime = "msn_change_goals_by_time".localized
-            return "\(msnTime) \(collectModel.task.timeGranted)".capitalizingFirstLetter()
+        switch collectModel.destinationType {
+//        case .sendToSavings where collectModel.workType == .coins:
+//            let msn = "msn_saving_coins".localized
+//            return "\(msn) \(collectModel.task.coinsGranted) KidsCoins"
+//            
+//        case .sendToSavings where collectModel.workType == .time:
+//            let msn = "msn_saving_time".localized
+//            return "\(msn) \(collectModel.task.timeGranted)"
+//            
+//        case .changeByRewards where collectModel.workType == .coins:
+//            let msn = "msn_change_rewards_by_coins".localized
+//            return "\(collectModel.task.coinsGranted) KidsCoins \(msn)"
+//            
+//        case .changeByRewards where collectModel.workType == .time:
+//            let msn = "msn_change_rewards_by_time".localized
+//            return "\(collectModel.task.timeGranted) \(msn)"
+//            
+//        case .assignToGoal where collectModel.workType == .coins:
+//            let msnCoins = "msn_change_goals_by_coins".localized
+//            return "\(msnCoins)\(collectModel.task.coinsGranted) KidsCoins".capitalizingFirstLetter()
+//            
+//        case .assignToGoal where collectModel.workType == .time:
+//            let msnTime = "msn_change_goals_by_time".localized
+//            return "\(msnTime) \(collectModel.task.timeGranted)".capitalizingFirstLetter()
             
         default:
             return "-"
@@ -82,14 +82,13 @@ public struct FHKRewardCollectViewState {
         "msn_check_accept_collect".localized.capitalizingFirstLetter()
     }
     
-    public func msnAssigCollectTaskToGoal(collectModel: FHKRewardReceivedEntity,
-                                          goal: FHKGoalMemberEntity) -> String {
-        let valueTask = getValueTask(type: collectModel.rewardType, task: collectModel.task)
-        let type = getDescriptionType(type: collectModel.rewardType)
-        
-        let typeWithValueCalculated = "\(valueTask) \(type)"
-        let msnAssignCollectTaskGoal = "msn_assign_collect_task_goal".localizedWithArg(arguments: typeWithValueCalculated)
-        return msnAssignCollectTaskGoal
+    public func msnAssigCollectTaskToGoal(collectModel: FHKRewardPrepareChangeParams) -> String {
+//        let valueTask = getValueTask(type: collectModel.workType, task: collectModel.task)
+//        let type = getDescriptionType(type: collectModel.workType)
+//        
+//        let typeWithValueCalculated = "\(valueTask) \(type)"
+//        let msnAssignCollectTaskGoal = "msn_assign_collect_task_goal".localizedWithArg(arguments: typeWithValueCalculated)
+        return "msnAssignCollectTaskGoal"
     }
     
     public func getValueTask(type: FHKWorkType, task: FHKCreateTaskEntity) -> Int {
@@ -100,7 +99,7 @@ public struct FHKRewardCollectViewState {
         type == .coins ? "KidsCoins" : "title_hours".localized.capitalizingFirstLetter()
     }
     
-    public func titleButtonColletTask(collectType: ReceiveFormType) -> String {
+    public func titleButtonColletTask(collectType: FHKRewardDestinationType) -> String {
         switch collectType {
         case .sendToSavings, .assignToGoal:
             return "continue".localized.uppercased()
@@ -110,7 +109,7 @@ public struct FHKRewardCollectViewState {
         }
     }
     
-    public func msnColletTaskSuccess(collectType: ReceiveFormType) -> String {
+    public func msnColletTaskSuccess(collectType: FHKRewardDestinationType) -> String {
         switch collectType {
         case .sendToSavings:
             return "msn_update_balance_success".localized.capitalizingFirstLetter()
@@ -192,10 +191,10 @@ public struct FHKRewardCollectViewState {
     public var collectState: State = .loading
     
     public var balance: FHKBalanceEntity?
-    public var goalList: [FHKGoalMemberEntity] = []
+    public var goalParentList: [FHKGoalParentEntity] = []
     public var goalMemberList: [FHKGoalMemberEntity] = []
     public var rewardCollectList: [FHKRewardParentEntity] = []
-    public var goldenTicket: FHKGoldenTicketEntity?
+    public var goldenTicket: FHKGoalMemberEntity?
     
     func getProgress(for goalId: Int) -> FHKGoalMemberEntity? {
         goalMemberList.first(where: { $0.goalId == goalId })

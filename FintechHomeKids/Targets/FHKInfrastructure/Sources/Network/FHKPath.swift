@@ -22,4 +22,5 @@ public enum FHKPath: String, Sendable {
     case goalsParent = "/api/v1/goals"
     case task = "/api/v1/tasks"
     case balance = "/api/v1/member-balances"
+    case collectRewardMember = "/api/v1/member-rewards/redeem"
 }

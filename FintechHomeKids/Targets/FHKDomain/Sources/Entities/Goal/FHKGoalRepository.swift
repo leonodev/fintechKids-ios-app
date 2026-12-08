@@ -34,14 +34,13 @@ public struct FHKGoalRepository: Sendable {
         throw FHKAppError.unknown
     }
     
-//    public var fetchGoalMember: @Sendable
-//    (UUID, Bool) async throws -> [FHKCreateGoalEntity] = { _, _ in [] }
-//    
+    public var fetchUniqueMemberGoal: @Sendable
+    (UUID, Bool) async throws(FHKAppError) -> [FHKGoalMemberEntity] = { _, _ in
+        throw FHKAppError.unknown
+    }
+//
 //    public var fetchGoalMemberFamily: @Sendable
 //    (Bool) async throws -> [FHKGoalEntity] = { _ in [] }
-    
-    
-   
     
     
     public var clearCache: @Sendable
@@ -82,6 +81,9 @@ extension FHKGoalRepository {
             [FHKGoalMemberEntity.previewItem]
         }
         
+        repository.fetchUniqueMemberGoal = { _, _ in
+            [FHKGoalMemberEntity.previewItem]
+        }
         
         repository.clearCache = {}
         
@@ -92,10 +94,7 @@ extension FHKGoalRepository {
 //            FHKGoalEntity.previewItem(count)
 //        }
 //        
-//        repository.fetchGoalMemberFamily = { isForceRefresh in
-//            FHKGoalEntity.previewItem(count)
-//        }
-//        
+
         repository.clearCache = {}
         
         return repository

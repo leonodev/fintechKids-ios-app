@@ -11,7 +11,7 @@ import FHKCore
 // MARK: - Contract
 public struct FHKRegisterMemberRepository: Sendable {
     
-    public var registerMembers: @Sendable(_ memberParams: [FHKRegisterMemberParams]) async throws(FHKAppError) -> [FHKRegistersMemberEntity] = { _ in throw FHKAppError .unknown}
+    public var registerMembers: @Sendable(_ memberParams: [FHKRegisterMemberParams]) async throws(FHKAppError) -> [FHKMemberEntity] = { _ in throw FHKAppError .unknown}
     
     public init() {}
 }
@@ -36,7 +36,7 @@ extension FHKRegisterMemberRepository {
         var preview = Self()
         
         preview.registerMembers = { _ in
-            [FHKRegistersMemberEntity.previewItem]
+            [FHKMemberEntity.previewItem]
         }
         
         return preview

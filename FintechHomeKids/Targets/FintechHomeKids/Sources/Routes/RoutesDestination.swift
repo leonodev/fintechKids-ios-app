@@ -48,7 +48,7 @@ extension RoutesDestination {
             
         case .memberDetail(let memberID, let myGoalMember, let rewardPending):
             let goalsMember = myGoalMember.value(as: [FHKGoalMemberEntity].self) ?? []
-            let rewards = rewardPending.value(as: [FHKRewardCollectedEntity].self) ?? []
+            let rewards = rewardPending.value(as: [FHKRewardChangeEntity].self) ?? []
             FHKMemberDetailScreen(memberID, myGoals: goalsMember, myRewardPending: rewards)
             
         case .profile:
@@ -66,31 +66,31 @@ extension RoutesDestination {
         case .createRewards:
             FHKRewardCreateScreen()
             
-        case .collectReward(let collectEntity, let memberEntity):
-            if let collect = collectEntity.value(as: FHKRewardReceivedEntity.self),
-               let member = memberEntity.value(as: FHKRegistersMemberEntity.self) {
+        case .collectReward(let changeParams, let memberEntity):
+            if let prepareChangeParams = changeParams.value(as: FHKRewardPrepareChangeParams.self),
+               let member = memberEntity.value(as: FHKMemberEntity.self) {
                 
-                FHKRewardCollectScreen(collectEntity: collect,
+                FHKRewardCollectScreen(changeParams: prepareChangeParams,
                                        memberEntity: member)
             } else {
                 FHKRoutingErrorView()
             }
    
         case .presentGoldenTicket(let payload):
-            if let ticket = payload.value(as: FHKGoldenTicketEntity.self) {
+            if let ticket = payload.value(as: FHKRewardChangeEntity.self) {
                 FHKRewardGoldenTicketScreen(ticketEntity: ticket)
             } else {
                 FHKRoutingErrorView()
             }
             
         case .tasks(let memberEntity, let isFromChildSelection):
-            let member = memberEntity?.value(as: FHKRegistersMemberEntity.self)
+            let member = memberEntity?.value(as: FHKMemberEntity.self)
             FHKTasksScreen(member: member, isFromChildSelection: isFromChildSelection)
             
             
         case .startTask(let taskEntity, let memberEntity):
             if let task = taskEntity.value(as: FHKCreateTaskEntity.self),
-                let member = memberEntity.value(as: FHKRegistersMemberEntity.self) {
+                let member = memberEntity.value(as: FHKMemberEntity.self) {
                 FHKTaskStartScreen(task: task, member: member)
             } else {
                 FHKRoutingErrorView()

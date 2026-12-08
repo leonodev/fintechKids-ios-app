@@ -22,6 +22,11 @@ public struct FHKRewardRepository: Sendable {
         throw FHKAppError.unknown
     }
     
+    public var changeMemberReward:
+    @Sendable(FHKRewardChangeParams) async throws(FHKAppError) -> FHKRewardChangeEntity = { _ in
+        throw FHKAppError.unknown
+    }
+    
     public var clearCache: @Sendable() async -> Void = { }
     
     public init() {}
@@ -52,6 +57,10 @@ extension FHKRewardRepository {
         
         preview.fetchParentRewards = { _ in
             FHKRewardParentEntity.previewItem(2)
+        }
+        
+        preview.changeMemberReward = { _ in
+            FHKRewardChangeEntity.previewItem
         }
         
         preview.clearCache = { }

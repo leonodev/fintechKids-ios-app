@@ -12,9 +12,9 @@ import FHKDomain
 import FLibUtils
 
 public struct FHKRewardGoldenTicketScreen: View {
-    var ticketEntity: FHKGoldenTicketEntity
+    var ticketEntity: FHKRewardChangeEntity
     
-    public init(ticketEntity: FHKGoldenTicketEntity) {
+    public init(ticketEntity: FHKRewardChangeEntity) {
         self.ticketEntity = ticketEntity
     }
     
@@ -28,10 +28,10 @@ public struct FHKRewardGoldenTicketScreen: View {
                         .foregroundColor(FHKColor.lunarSand)
                         .padding()
                     
-                    GoldenTicketView(recipientName: ticketEntity.recipientName,
-                                     taskDescription: ticketEntity.taskDescription,
-                                     reward: ticketEntity.reward,
-                                     ticketCode: "\(ticketEntity.ticketCode)")
+//                    GoldenTicketView(recipientName: ticketEntity.recipientName,
+//                                     taskDescription: ticketEntity.taskDescription,
+//                                     reward: ticketEntity.reward,
+//                                     ticketCode: "\(ticketEntity.ticketCode)")
                 }
             }
         )

@@ -76,7 +76,24 @@ public extension FHKGoalRepository {
                 .build()
                 .execute()
             
-            await cache.setGoalsMemberCache(responseDto.map { $0.toDomain() })
+            await cache.setGoalsAllMemberCache(responseDto.map { $0.toDomain() })
+            return responseDto.map { $0.toDomain() }
+        }
+        
+        goalsRepository.fetchUniqueMemberGoal = { memberId, isForceRefresh throws(FHKAppError) in
+            if let cachedList = await cache.getGoalsUniqueMemberCache(forceRefresh: isForceRefresh) {
+                Logger.info("📦 Return Goals list for member \(memberId) from cached")
+                return cachedList
+            }
+            
+            Logger.info("🌐 Getting Goals list for member \(memberId) from backend")
+            let responseDto: [FHKCreateGoalMemberResponseDto] = try await FHKAPI.Builder()
+                .setPath(.goalsMember, pathParam: memberId.uuidString.lowercased())
+                .setMethod(.GET)
+                .build()
+                .execute()
+            
+            await cache.setGoalsUniqueMemberCache(responseDto.map { $0.toDomain() })
             return responseDto.map { $0.toDomain() }
         }
 
@@ -89,21 +106,32 @@ public extension FHKGoalRepository {
 }
 
 private final actor GoalsLiveCached {
-    var goalsMemberCache: CachedData<[FHKGoalMemberEntity]>?
+    var goalsAllMemberCache: CachedData<[FHKGoalMemberEntity]>?
+    var goalsUniqueMemberCache: CachedData<[FHKGoalMemberEntity]>?
     var goalsParentCache: CachedData<[FHKGoalParentEntity]>?
     
     /// Member
     func getGoalsMemberCache(forceRefresh: Bool) async -> [FHKGoalMemberEntity]? {
-        guard !forceRefresh, let cache = goalsMemberCache, await !cache.isExpired() else {
+        guard !forceRefresh, let cache = goalsAllMemberCache, await !cache.isExpired() else {
             return nil
         }
         return cache.content
     }
     
-    func setGoalsMemberCache(_ list: [FHKGoalMemberEntity]) {
-        self.goalsMemberCache = CachedData(content: list)
+    func setGoalsAllMemberCache(_ list: [FHKGoalMemberEntity]) {
+        self.goalsAllMemberCache = CachedData(content: list)
     }
     
+    func getGoalsUniqueMemberCache(forceRefresh: Bool) async -> [FHKGoalMemberEntity]? {
+        guard !forceRefresh, let cache = goalsUniqueMemberCache, await !cache.isExpired() else {
+            return nil
+        }
+        return cache.content
+    }
+    
+    func setGoalsUniqueMemberCache(_ list: [FHKGoalMemberEntity]) {
+        self.goalsUniqueMemberCache = CachedData(content: list)
+    }
     
     /// Parent
     func getGoalsParentCache(forceRefresh: Bool) async -> [FHKGoalParentEntity]? {
@@ -118,7 +146,8 @@ private final actor GoalsLiveCached {
     }
     
     func clearCache() async {
-        self.goalsMemberCache = nil
-        self.goalsMemberCache = nil
+        self.goalsAllMemberCache = nil
+        self.goalsUniqueMemberCache = nil
+        self.goalsParentCache = nil
     }
 }

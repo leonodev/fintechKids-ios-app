@@ -14,7 +14,7 @@ import FHKCore
 
 @MainActor
 public struct FHKMemberDetailState {
-    public var member: FHKRegistersMemberEntity? = nil
+    public var member: FHKMemberEntity? = nil
     var menuTabBarItems: [FHKMenuTabBar.Item] = [
         FHKMenuTabBar.Item(title: "expenses".localized.capitalizingFirstLetter(),
                            activeIcon: Image.expansiveMemberEnable,

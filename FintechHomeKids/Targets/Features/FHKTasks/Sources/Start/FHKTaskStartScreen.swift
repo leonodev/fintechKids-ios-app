@@ -15,9 +15,9 @@ public struct FHKTaskStartScreen: View {
     @Router private var router: NavigationRouter<RoutesDestination>
     
     var task: FHKCreateTaskEntity
-    var member: FHKRegistersMemberEntity
+    var member: FHKMemberEntity
     
-    public init(task: FHKCreateTaskEntity, member: FHKRegistersMemberEntity) {
+    public init(task: FHKCreateTaskEntity, member: FHKMemberEntity) {
         self.task = task
         self.member = member
         self._viewModel = State(initialValue: FHKTaskStartScreenVM())
@@ -182,41 +182,44 @@ public struct FHKTaskStartScreen: View {
             .padding(.bottom)
             
             VStack {
+                
                 FHKButtonPrimary(title: viewModel.viewState.titleSendSavings,
                                  state: .enabled,
                                  mode: .glass(.clearWithInteractive),
                                  action: {
-                    goToCollectReward(type: .sendToSavings)
+                    let rewardType = viewModel.viewState.selectedRewardType ?? .coins
+                    
+                    goToCollectReward(rewardType, .sendToSavings)
                 })
                 
                 FHKButtonPrimary(title: viewModel.viewState.titleChangeRewards,
                                  state: .enabled,
                                  mode: .glass(.clearWithInteractive),
                                  action: {
-                    goToCollectReward(type: .changeByRewards)
+                    let rewardType = viewModel.viewState.selectedRewardType ?? .coins
+                    goToCollectReward(rewardType, .changeByRewards)
                 })
                 
                 FHKButtonPrimary(title: viewModel.viewState.titleAssignMyGoals,
                                  state: .enabled,
                                  mode: .glass(.clearWithInteractive),
                                  action: {
-                    goToCollectReward(type: .assignToGoal)
+                    let rewardType = viewModel.viewState.selectedRewardType ?? .coins
+                    goToCollectReward(rewardType, .assignToGoal)
                 })
             }
         }
     }
     
-    private func goToCollectReward(type: ReceiveFormType) {
-        guard let selectedRewardType = viewModel.viewState.selectedRewardType else {
-            viewModel.displayNotification(message: viewModel.viewState.collectTypeError,
-                                          type: .error)
-            return
-        }
-        let collectReward = FHKRewardReceivedEntity(task: task,
-                                                    receiveRewardType: type,
-                                                    rewardType: selectedRewardType)
+    
+    private func goToCollectReward(_ workType: FHKWorkType, _ destinationType: FHKRewardDestinationType) {
+        let params = FHKRewardPrepareChangeParams(memberId: member.identificationUUID,
+                                                  parentEmail: viewModel.viewState.parentEmail,
+                                                  workType: workType,
+                                                  destinationType: destinationType
+        )
         viewModel.fhkModal.dismiss()
-        router.navigate(to: .collectReward(collectEntity: collectReward.asPayload,
+        router.navigate(to: .collectReward(params: params.asPayload,
                                            memberEntity: member.asPayload))
     }
 }
@@ -225,7 +228,7 @@ public struct FHKTaskStartScreen: View {
 #Preview("Design / Isolated UI") {
     FHKPreview {
         FHKTaskStartScreen(task: FHKCreateTaskEntity.previewItem,
-                           member: FHKRegistersMemberEntity.previewItem)
+                           member: FHKMemberEntity.previewItem)
             .withPreviewRouter()
     }
 }
