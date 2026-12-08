@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 880" width="100%" height="auto" role="img" aria-label="Diagrama de flujo de trabajo SDD con Skills de IA en FintechHomeKids">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#131C31"/>
+    </linearGradient>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FB923C"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24"/>
+    </marker>
+    <style>
+      .font-base { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .font-mono { font-family: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .title { font-size: 21px; font-weight: 700; fill: #F8FAFC; }
+      .subtitle { font-size: 13px; font-weight: 400; fill: #94A3B8; }
+      .phase-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; }
+      .card-title { font-size: 15px; font-weight: 700; fill: #F8FAFC; }
+      .card-role { font-size: 11.5px; font-weight: 600; }
+      .body-text { font-size: 12px; fill: #CBD5E1; }
+      .small-text { font-size: 11px; fill: #94A3B8; }
+      .prompt-pill { font-size: 11.5px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <!-- Main Canvas -->
+  <rect x="0" y="0" width="1200" height="880" rx="20" fill="url(#bgGrad)" stroke="#1E293B" stroke-width="2"/>
+
+  <!-- Top Header -->
+  <rect x="28" y="22" width="1144" height="68" rx="14" fill="url(#headerGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="51" class="font-base title">FintechHomeKids — Flujo de Trabajo SDD e Ingeniería con Skills de IA</text>
+  <text x="52" y="72" class="font-base subtitle">Desde el prompt en Xcode hasta la validación 100 % con Swift Testing, telemetría de tokens y Doble Candado Git</text>
+  <rect x="892" y="38" width="258" height="34" rx="17" fill="#0F172A" stroke="#38BDF8" stroke-width="1.2"/>
+  <text x="1021" y="59" text-anchor="middle" class="font-mono prompt-pill" fill="#38BDF8">Manual: IA/PROMPTS_GUIDE.md</text>
+
+  <!-- PHASE 1: Developer Entry Point -->
+  <rect x="370" y="108" width="460" height="58" rx="12" fill="#1E293B" stroke="#64748B" stroke-width="1.5"/>
+  <text x="600" y="131" text-anchor="middle" class="font-base phase-tag" fill="#E2E8F0">1. Punto de Entrada — Prompt del Desarrollador en Xcode</text>
+  <text x="600" y="151" text-anchor="middle" class="font-base body-text">Selecciona la Skill según la fase del requerimiento (0 búsquedas a ciegas)</text>
+
+  <!-- Connectors from Entry to 3 Planning/Spec/QA Skills -->
+  <path d="M 450 166 L 450 184 L 205 184 L 205 204" fill="none" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <path d="M 600 166 L 600 204" fill="none" stroke="#A78BFA" stroke-width="2" marker-end="url(#arrowViolet)"/>
+  <path d="M 750 166 L 750 184 L 995 184 L 995 204" fill="none" stroke="#FB923C" stroke-width="2" marker-end="url(#arrowOrange)"/>
+
+  <!-- SKILL CARD 1: spec-generator -->
+  <rect x="28" y="208" width="354" height="205" rx="14" fill="#0F172A" stroke="#38BDF8" stroke-width="1.8"/>
+  <rect x="44" y="222" width="146" height="24" rx="6" fill="#082F49"/>
+  <text x="117" y="238" text-anchor="middle" class="font-mono card-role" fill="#38BDF8">spec-generator</text>
+  <text x="202" y="238" class="font-base small-text">Analista Funcional · 0 Swift</text>
+  <rect x="44" y="254" width="322" height="26" rx="6" fill="#1E293B"/>
+  <text x="54" y="271" class="font-mono prompt-pill" fill="#7DD3FC">Usa spec-generator: negocio pide...</text>
+  <text x="46" y="300" class="font-base body-text">• Entrevista guiada de 1 en 1 (máx. 6 preguntas).</text>
+  <text x="46" y="321" class="font-base body-text">• Redacta spec.md (EARS) + inicializa tasks.md.</text>
+  <text x="46" y="342" class="font-base body-text">• Ejecuta Auditoría QA (Sección 9) sin asumir.</text>
+  <text x="46" y="363" class="font-base body-text">• Consolida respuestas → Estado: APROBADA.</text>
+  <text x="46" y="384" class="font-base small-text">Salida: registra flujo nuevo en Mapa de IA/AGENTS.md</text>
+  <text x="46" y="401" class="font-base small-text" fill="#38BDF8">Recomendación: abrir chat limpio antes de planificar</text>
+
+  <!-- Arrow from spec-generator to tasks-planner -->
+  <path d="M 382 310 L 416 310" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrowViolet)"/>
+
+  <!-- SKILL CARD 2: tasks-planner -->
+  <rect x="423" y="208" width="354" height="205" rx="14" fill="#0F172A" stroke="#A78BFA" stroke-width="1.8"/>
+  <rect x="439" y="222" width="136" height="24" rx="6" fill="#2E1065"/>
+  <text x="507" y="238" text-anchor="middle" class="font-mono card-role" fill="#C4B5FD">tasks-planner</text>
+  <text x="587" y="238" class="font-base small-text">Tech Lead / Arquitecto · 0 Swift</text>
+  <rect x="439" y="254" width="322" height="26" rx="6" fill="#1E293B"/>
+  <text x="449" y="271" class="font-mono prompt-pill" fill="#DDD6FE">Usa tasks-planner en 018 (o 006)</text>
+  <text x="441" y="300" class="font-base body-text">• Verifica candado QA: spec.md == APROBADA.</text>
+  <text x="441" y="321" class="font-base body-text">• Flujo nuevo: divide por capas compilables.</text>
+  <text x="441" y="342" class="font-base body-text">• Flujo actual: Gap Analysis real contra código.</text>
+  <text x="441" y="363" class="font-base body-text">• Red: valida ruta exacta en /api/v1/openapi.json.</text>
+  <text x="441" y="384" class="font-base small-text">Salida: escribe tareas atómicas [ ] T-NNN-XX</text>
+  <text x="441" y="401" class="font-base small-text" fill="#C4B5FD">Se detiene para revisión humana del backlog</text>
+
+  <!-- SKILL CARD 3: qa-bug-reporter -->
+  <rect x="818" y="208" width="354" height="205" rx="14" fill="#0F172A" stroke="#FB923C" stroke-width="1.8"/>
+  <rect x="834" y="222" width="148" height="24" rx="6" fill="#431407"/>
+  <text x="908" y="238" text-anchor="middle" class="font-mono card-role" fill="#FDBA74">qa-bug-reporter</text>
+  <text x="994" y="238" class="font-base small-text">QA Engineer · 0 Swift</text>
+  <rect x="834" y="254" width="322" height="26" rx="6" fill="#1E293B"/>
+  <text x="844" y="271" class="font-mono prompt-pill" fill="#FED7AA">Usa qa-bug-reporter: falla al...</text>
+  <text x="836" y="300" class="font-base body-text">• Detecta flujo afectado vía Mapa IA/AGENTS.md.</text>
+  <text x="836" y="321" class="font-base body-text">• Cruza fallo contra CA-x.y (EARS) de spec.md.</text>
+  <text x="836" y="342" class="font-base body-text">• Alerta "Falso Bug" si el caso no existía en spec.</text>
+  <text x="836" y="363" class="font-base body-text">• Extrae archivos desde Resultado: de [x] T-padre.</text>
+  <text x="836" y="384" class="font-base small-text">Salida: registra [ ] BUG-NNN-XX trazado + @Test</text>
+  <text x="836" y="401" class="font-base small-text" fill="#FDBA74">Ahorra búsquedas al resolver la incidencia</text>
+
+  <!-- Arrows into Central Backlog Bar -->
+  <path d="M 600 413 L 600 444" fill="none" stroke="#A78BFA" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <path d="M 995 413 L 995 430 L 790 430 L 790 444" fill="none" stroke="#FB923C" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <!-- CENTRAL BACKLOG NODE -->
+  <rect x="235" y="448" width="730" height="54" rx="12" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+  <text x="600" y="470" text-anchor="middle" class="font-base card-title">Backlog Técnico Trazable — IA/specs/&lt;NNN&gt;-.../tasks.md  &amp;  IA/TASKS_CORE.md</text>
+  <text x="600" y="490" text-anchor="middle" class="font-mono small-text" fill="#93C5FD">[ ] T-NNN-01   |   [ ] BUG-NNN-01 (Relacionado con: T-NNN-01 · Incumple: CA-x.y)   |   [ ] T-CORE-01</text>
+
+  <!-- Arrow from Backlog to task-developer-runner -->
+  <path d="M 600 502 L 600 532" fill="none" stroke="#34D399" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+
+  <!-- PHASE 2: task-developer-runner -->
+  <rect x="28" y="536" width="1144" height="156" rx="16" fill="#0F172A" stroke="#34D399" stroke-width="2"/>
+  <rect x="48" y="552" width="196" height="26" rx="6" fill="#064E3B"/>
+  <text x="146" y="569" text-anchor="middle" class="font-mono card-role" fill="#6EE7B7">task-developer-runner</text>
+  <text x="258" y="569" class="font-base phase-tag" fill="#34D399">2. Ejecución Técnica Atómica — Senior iOS Developer (1 único ID por orden)</text>
+  <rect x="786" y="550" width="366" height="28" rx="6" fill="#1E293B"/>
+  <text x="969" y="568" text-anchor="middle" class="font-mono prompt-pill" fill="#A7F3D0">Usa task-developer-runner T-006-01 (o BUG-*)</text>
+
+  <!-- 3 Internal Execution Pillars -->
+  <rect x="48" y="590" width="356" height="86" rx="10" fill="#131C31" stroke="#1E293B" stroke-width="1.2"/>
+  <text x="64" y="612" class="font-base card-title" fill="#E2E8F0">A. Arquitectura FHK + Swift 6</text>
+  <text x="64" y="632" class="font-base body-text">• *Screen + *ScreenVM (@Observable) + *ViewState.</text>
+  <text x="64" y="650" class="font-base body-text">• @MainActor, Sendable, throws(FHKAppError), DI.</text>
+  <text x="64" y="667" class="font-base small-text">• DTOs/FHKPath validados contra OpenAPI Dev.</text>
+
+  <rect x="422" y="590" width="356" height="86" rx="10" fill="#131C31" stroke="#1E293B" stroke-width="1.2"/>
+  <text x="438" y="612" class="font-base card-title" fill="#E2E8F0">B. Design System, i18n y Tuist</text>
+  <text x="438" y="632" class="font-base body-text">• Tokens y componentes de FHKDesignSystem.</text>
+  <text x="438" y="650" class="font-base body-text">• Localizable.xcstrings en 4 idiomas (en/es/fr/it).</text>
+  <text x="438" y="667" class="font-base small-text">• tuist generate si cambió estructura de archivos.</text>
+
+  <rect x="796" y="590" width="356" height="86" rx="10" fill="#131C31" stroke="#1E293B" stroke-width="1.2"/>
+  <text x="812" y="612" class="font-base card-title" fill="#E2E8F0">C. Compilación + 100 % Swift Testing</text>
+  <text x="812" y="632" class="font-base body-text">• BuildProject limpio en FintechHomeKids-Dev.</text>
+  <text x="812" y="650" class="font-base body-text">• 100 % cobertura unitaria en VMs y Repositorios.</text>
+  <text x="812" y="667" class="font-base small-text">• @Test de regresión obligatorio en cada BUG-*.</text>
+
+  <!-- Arrow from Phase 2 to Phase 3 Resolution -->
+  <path d="M 226 692 L 226 726" fill="none" stroke="#34D399" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+
+  <!-- PHASE 3: Resolution, Token Telemetry & Double Git Lock -->
+  <!-- Step 3.1 -->
+  <rect x="28" y="730" width="390" height="126" rx="14" fill="#0F172A" stroke="#34D399" stroke-width="1.8"/>
+  <text x="46" y="754" class="font-base phase-tag" fill="#34D399">3. Cierre de Tarea y Semáforo Tokens</text>
+  <text x="46" y="776" class="font-base body-text">• Marca [x] + línea Resultado: en tasks.md.</text>
+  <text x="46" y="796" class="font-mono small-text" fill="#E2E8F0">CONSUMO TOTAL TOKENS: ~x.xxx</text>
+  <text x="46" y="814" class="font-mono small-text" fill="#6EE7B7">NIVEL DE CONSUMO: 🟢 NORMAL | 🟡 MEDIO | 🔴 ALTO*</text>
+  <text x="46" y="836" class="font-base small-text">*Si es 🔴 ALTO: desglosa .md/.swift leídos y causa. STOP.</text>
+
+  <!-- Arrow 3.1 -> 3.2 -->
+  <path d="M 418 793 L 454 793" fill="none" stroke="#FBBF24" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+  <!-- Step 3.2 -->
+  <rect x="458" y="730" width="336" height="126" rx="14" fill="#0F172A" stroke="#FBBF24" stroke-width="1.8"/>
+  <text x="476" y="754" class="font-base phase-tag" fill="#FBBF24">4. Candado Git #1 — Commit Humano</text>
+  <text x="476" y="777" class="font-base body-text">• PROHIBIDO git commit automático al terminar.</text>
+  <text x="476" y="798" class="font-base body-text">• El desarrollador revisa diff y tests en Xcode.</text>
+  <text x="476" y="819" class="font-base body-text">• Solo se hace commit tras OK humano explícito</text>
+  <text x="476" y="838" class="font-base small-text">  en un mensaje posterior.</text>
+
+  <!-- Arrow 3.2 -> 3.3 -->
+  <path d="M 794 793 L 830 793" fill="none" stroke="#FBBF24" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+  <!-- Step 3.3 -->
+  <rect x="834" y="730" width="338" height="126" rx="14" fill="#0F172A" stroke="#F59E0B" stroke-width="1.8"/>
+  <text x="852" y="754" class="font-base phase-tag" fill="#FBBF24">5. Candado Git #2 — Rama y Push</text>
+  <text x="852" y="777" class="font-base body-text">• Al recibir OK para subir cambios a origin:</text>
+  <text x="852" y="798" class="font-base body-text">• IA consulta git branch --show-current y</text>
+  <text x="852" y="818" class="font-base body-text">  repregunta: "¿Subir a rama &lt;actual&gt;?"</text>
+  <text x="852" y="838" class="font-base small-text" fill="#FCD34D">Protege auto-deploy de develop y main en Render</text>
+</svg>
