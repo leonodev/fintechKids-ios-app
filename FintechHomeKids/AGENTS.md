@@ -1,8 +1,10 @@
 # AGENTS.md — FintechHomeKids (Context Router)
 
-Este repositorio sigue **Spec-Driven Development (SDD)**. Toda la documentación normativa vive en `IA/`.
+Este repositorio (`https://github.com/leonodev/fintechKids-ios-app.git`, remote `origin`) sigue **Spec-Driven Development (SDD)**. Toda la documentación normativa vive en `IA/`.
 
-> **BLOQUEO ABSOLUTO DE GIT (`NUNCA HACER COMMIT AUTOMÁTICO`):** Queda **TERMINANTEMENTE PROHIBIDO** ejecutar `git commit`, `git commit --amend` o `git push` al finalizar cualquier tarea, bug, planificación o fix. Incluso cuando todo compile y los tests estén al 100 % en verde, **DEBES DETENERTE** sin hacer commit y esperar a que el desarrollador humano revise los cambios y te dé un **OK explícito para hacer commit en un mensaje posterior**.
+> **PROTOCOLO DE DOBLE CANDADO GIT (`COMMIT` Y `PUSH`):**
+> 1. **Cero commits automáticos:** Queda **TERMINANTEMENTE PROHIBIDO** ejecutar `git commit`, `git commit --amend` o `git push` al finalizar cualquier tarea, bug, planificación o fix. Detente siempre y espera el **OK explícito** del desarrollador humano en un mensaje posterior.
+> 2. **Reconfirmación obligatoria de rama antes de `git push`:** Cuando el desarrollador te dé el OK para subir cambios, **NO ejecutes `git push` directamente**; primero verifica la rama activa (`git branch --show-current`) y **pregúntale de nuevo explícitamente**: *"¿Confirmas que deseas subir (`git push`) estos cambios a la rama actual `<rama_actual>` en `origin` (`https://github.com/leonodev/fintechKids-ios-app.git`)?"*. Solo ejecuta el `git push` tras recibir ese segundo OK (recuerda que `develop` y `main` disparan despliegues automáticos).
 
 ## Protocolo obligatorio de carga de contexto (Ahorro de tokens)
 
