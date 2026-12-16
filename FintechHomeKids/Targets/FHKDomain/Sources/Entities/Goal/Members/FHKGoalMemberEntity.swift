@@ -53,16 +53,16 @@ public extension FHKGoalMemberEntity {
     
     static var previewItem: Self {
         FHKGoalMemberEntity(id: 1,
-                                  createdAt: Date().toUTC,
-                                  goalId: 2,
-                                  memberId: UUID(),
-                                  rewardsSystemType: "coins",
-                                  rewardsSystemValue: 50,
-                                  accumulatedValue: 20,
-                                  parentEmail: "parent@domian.com",
-                                  name: "Go to park",
-                                  parentId: 12,
-                                  updatedAt: Date().toUTC
+                            createdAt: Date().toUTC,
+                            goalId: 2,
+                            memberId: UUID(),
+                            rewardsSystemType: "coins",
+                            rewardsSystemValue: 50,
+                            accumulatedValue: 20,
+                            parentEmail: "parent@domian.com",
+                            name: "Go to park",
+                            parentId: 12,
+                            updatedAt: Date().toUTC
         )
     }
 }

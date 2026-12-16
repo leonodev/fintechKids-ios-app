@@ -5,7 +5,7 @@
 //  Created by Fredy Leon on 20/9/26.
 //
 
-public enum FHKWorkType: String, Equatable, Sendable {
+public enum FHKWorkType: String, Equatable, Sendable, Codable {
     case time = "time"
     case coins = "coins"
     

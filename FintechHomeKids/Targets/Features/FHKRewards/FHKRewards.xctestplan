@@ -1,0 +1,26 @@
+{
+  "configurations" : [
+    {
+      "id" : "A1B2C3D4-E5F6-4789-8012-3456789ABCDE",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : true,
+    "testInteropMode" : "complete",
+    "testTimeoutsEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:FintechHomeKids.xcodeproj",
+        "identifier" : "C81B5A1F1E4962B3B387E4FB",
+        "name" : "FHKRewardsTests"
+      }
+    }
+  ],
+  "version" : 1
+}

@@ -40,7 +40,7 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
     
     // Other Properties
     public var familyMembersList: [FHKMemberEntity] = []
-    public var rewardsCollectedMemberList: [FHKRewardChangeEntity] = []
+    public var rewardsCollectedMemberList: [FHKRewardMemberEntity] = []
     public var goalMemberList: [FHKGoalMemberEntity] = []
     
     
@@ -86,8 +86,8 @@ final class FHKHomeScreenVM: FHKCore.ViewModel {
         goalMemberList.filter {$0.memberId == memberId}
     }
     
-    func getListRewardForMember(memberId: UUID) -> [FHKRewardChangeEntity] {
-        rewardsCollectedMemberList.filter {$0.memberReward.member.identificationUUID == memberId}
+    func getListRewardForMember(memberId: UUID) -> [FHKRewardMemberEntity] {
+        rewardsCollectedMemberList.filter {$0.member.identificationUUID == memberId}
     }
     
     func isContentDataFamilyEmpty() async {

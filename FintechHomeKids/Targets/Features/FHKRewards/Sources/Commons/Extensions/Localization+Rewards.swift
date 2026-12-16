@@ -16,9 +16,8 @@ extension String {
     }
     
     @MainActor
-    func localizedWithArg(
-        arguments: CVarArg...,
-        bundle: Bundle = .module) -> String {
-            self.localizedWithParams(arguments: arguments, bundle: bundle)
-        }
+    func localizedWithParams(arguments: [CVarArg], bundle: Bundle = .module) -> String {
+        let format = NSLocalizedString(self, tableName: nil, bundle: bundle, comment: "")
+        return String(format: format, arguments: arguments)
+    }
 }

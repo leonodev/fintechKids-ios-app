@@ -140,7 +140,7 @@ public struct FHKHomeScreen: View {
                         FHKRewardCollectCard.skeletons(count: 3, style: .glass)
                         
                     case .loaded, .disabled:
-                        ForEach(viewModel.rewardsCollectedMemberList, id: \.memberReward.id) { ticket in
+                        ForEach(viewModel.rewardsCollectedMemberList) { ticket in
                             getRewardCollectCardLoaded(reward: ticket)
                                 .isHidden(viewModel.rewardsCollectedMemberList.isEmpty)
                         }
@@ -176,12 +176,12 @@ public struct FHKHomeScreen: View {
                     case .loaded, .disabled:
                         ForEach(viewModel.goalMemberList) { goal in
                             GoalCardView(id: goal.goalId,
-                                            state: viewModel.viewState.goalsState,
-                                            current: Double(goal.accumulatedValue),
-                                            total: Double(goal.rewardsSystemValue),
-                                            title: goal.name.uppercased(),
-                                            workType: goal.rewardsSystemType,
-                                            action: { _ in
+                                         state: viewModel.viewState.goalsState,
+                                         current: Double(goal.accumulatedValue),
+                                         total: Double(goal.rewardsSystemValue),
+                                         title: goal.name.uppercased(),
+                                         workType: goal.rewardsSystemType,
+                                         action: { _ in
                             })
                             .isHidden(viewModel.goalMemberList.isEmpty)
                         }
@@ -287,14 +287,14 @@ private extension FHKHomeScreen {
         
     }
     
-    func getRewardCollectCardLoaded(reward: FHKRewardChangeEntity) -> FHKRewardCollectCard {
+    func getRewardCollectCardLoaded(reward: FHKRewardMemberEntity) -> FHKRewardCollectCard {
         FHKRewardCollectCard(state: .loaded,
                              style: .glass,
-                             id: reward.memberReward.id,
-                             memberName: reward.memberReward.member.memberName,
-                             avatarName: reward.memberReward.member.avatarName,
-                             taskName: reward.memberReward.nameTask ?? "-",
-                             rewardName: reward.memberReward.nameReward,
+                             id: reward.id,
+                             memberName: reward.member.memberName,
+                             avatarName: reward.member.avatarName,
+                             taskName: reward.nameTask ?? "-",
+                             rewardName: reward.nameReward,
                              titleBtnPay: viewModel.viewState.titleBtnPay)
     }
 }

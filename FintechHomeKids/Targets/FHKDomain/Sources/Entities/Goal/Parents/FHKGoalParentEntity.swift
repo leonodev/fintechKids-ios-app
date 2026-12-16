@@ -11,7 +11,7 @@ public struct FHKGoalParentEntity: Sendable, Equatable, Identifiable {
     public let id: Int
     public let createdAt: String
     public let measureType: String
-    public let status: String
+    public let status: FHKStateType
     public let emailParent: String
     public let name: String
     public let value: Int
@@ -22,7 +22,7 @@ public struct FHKGoalParentEntity: Sendable, Equatable, Identifiable {
         id: Int,
         createdAt: String,
         measureType: String,
-        status: String,
+        status: FHKStateType,
         emailParent: String,
         name: String,
         value: Int,
@@ -49,7 +49,7 @@ public extension FHKGoalParentEntity {
         FHKGoalParentEntity(id: 0,
                             createdAt: "2026-12-03T11:01:49.243Z",
                             measureType: "coins",
-                            status: "active",
+                            status: .active,
                             emailParent: "parent@example.com",
                             name: "goal english",
                             value: 30,

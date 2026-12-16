@@ -53,9 +53,21 @@ public extension FHKGoalRepository {
         /// Create a new goal by member
         goalsRepository.createMemberGoal = { params throws(FHKAppError) in
             let responseDto: FHKCreateGoalMemberResponseDto = try await FHKAPI.Builder()
-                .setPath(.goalsParent)
+                .setPath(.goalsMember)
                 .setBody(body: params.toDto())
                 .setMethod(.POST)
+                .build()
+                .execute()
+            
+            return responseDto.toDomain()
+        }
+        
+        /// Update a  goal in progress by member
+        goalsRepository.updateMemberGoal = { goalId, params throws(FHKAppError) in
+            let responseDto: FHKCreateGoalMemberResponseDto = try await FHKAPI.Builder()
+                .setPath(.goalsMember, pathParam: goalId.description)
+                .setBody(body: params.toDto())
+                .setMethod(.PATCH)
                 .build()
                 .execute()
             

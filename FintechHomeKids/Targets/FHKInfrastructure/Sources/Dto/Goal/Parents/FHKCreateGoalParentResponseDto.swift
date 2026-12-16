@@ -12,7 +12,7 @@ public struct FHKCreateGoalParentResponseDto: Decodable, Sendable {
     public let id: Int
     public let createdAt: String
     public let measureType: String
-    public let status: String
+    public let status: FHKStateType
     public let emailParent: String
     public let name: String
     public let value: Int
@@ -34,7 +34,8 @@ public struct FHKCreateGoalParentResponseDto: Decodable, Sendable {
 
 public extension FHKCreateGoalParentResponseDto {
     func toDomain() -> FHKGoalParentEntity {
-        FHKGoalParentEntity(id: self.id,
+        
+        return FHKGoalParentEntity(id: self.id,
                             createdAt: self.createdAt,
                             measureType: self.measureType,
                             status: self.status,

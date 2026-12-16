@@ -16,6 +16,22 @@ import FLibUtils
 final class FHKRewardCollectScreenVM: FHKCore.ViewModel {
     var viewState: FHKRewardCollectViewState = .init()
     
+    private var isExchangingReward: Bool = false
+    
+    public struct RedeemRewardSelection: Sendable, Equatable {
+        public let id: Int
+        public let name: String
+        public let timeRequired: String
+        public let coinsRequired: Int
+        
+        public init(reward: FHKRewardParentEntity) {
+            self.id = reward.id
+            self.name = reward.name
+            self.timeRequired = reward.timeRequiered
+            self.coinsRequired = reward.coinsRequiered
+        }
+    }
+    
     // Properties injected
     private var fhkBalanceRepository: FHKBalanceRepository {
         inject.fhkBalanceRepository
@@ -27,6 +43,10 @@ final class FHKRewardCollectScreenVM: FHKCore.ViewModel {
     
     private var fhkRewardsRepository: FHKRewardRepository {
         inject.fhkRewardRepository
+    }
+    
+    private var fhkProfileRepository: FHKProfileRepository {
+        inject.fhkProfileRepository
     }
     
     private var fhkConfiguration: FHKConfiguration {
@@ -50,23 +70,32 @@ final class FHKRewardCollectScreenVM: FHKCore.ViewModel {
     }
  
     public enum Action: Equatable {
+        case loadRewardExchangeData(memberId: UUID, force: Bool = false)
+        case redeemReward(selection: RedeemRewardSelection, prepareParams: FHKRewardPrepareChangeParams)
+        case switchToSendToSavings
         case fetchParentGoals(force: Bool = false)
         case fetchMemberUniqueGoals(memberId: UUID, force: Bool = false)
         case fetchBalance(memberId: UUID)
         case fetchRewards(force: Bool = false)
         case updateBalance(params: FHKUpdateBalanceParams)
-        
-        
-        
         case filterGoals(params: FHKRewardPrepareChangeParams)
-        case excangeByReward(params: FHKRewardChangeParams)
-        case upsertMemberGoal(goalMember: FHKGoalMemberEntity)
-        case proccessRemainingBalance(FHKBalanceRemainingEntity)
+        case exchangeByReward(params: FHKRewardChangeParams)
+        case createMemberGoal(params: FHKGoalMemberParams)
+        case updateMemberGoal(goalId: Int, params: FHKUpdateGoalMemberParams)
     }
     
     @MainActor
     public func action(_ action: Action) async {
         switch action {
+            
+        case .loadRewardExchangeData(let memberId, let force):
+            await loadRewardExchangeData(memberId: memberId, force: force)
+            
+        case .redeemReward(let selection, let prepareParams):
+            await redeemReward(selection: selection, prepareParams: prepareParams)
+            
+        case .switchToSendToSavings:
+            switchToSendToSavings()
             
         case .fetchBalance(let memberId):
             await fetchBalance(memberId: memberId)
@@ -83,72 +112,120 @@ final class FHKRewardCollectScreenVM: FHKCore.ViewModel {
         case .updateBalance(let balance):
             await updateBalanceMember(params: balance)
             
-        case .excangeByReward(let params):
+        case .exchangeByReward(let params):
             await exchangeByReward(params: params)
-            
-            
-            
-            
-            
             
         case .filterGoals(let params):
             await filterGoals(params: params)
             
-        case .upsertMemberGoal(let goalMember):
-            //await upsertMemberGoal(goalMember: goalMember)
-            break
+        case .createMemberGoal(let params):
+            await createMemberGoal(params: params)
             
-        case .proccessRemainingBalance(let remainingBalance):
-            //await proccessRemainingBalance(balanceRemaining: remainingBalance)
-            break
+        case .updateMemberGoal(let goalId, let params):
+            await updateMemberGoal(goalId: goalId, params: params)
         }
     }
-    
-    public func getCoinsValueUpdated(coinsGranted: Int) -> Int {
-        let coinsCurrent = viewState.balance?.coinsObtained ?? 0
-        return coinsCurrent + coinsGranted
-    }
-    
-    public func getTimeValueUpdated(timeGranted: String) -> String {
-        let hoursCurrent = (viewState.balance?.timeObtained ?? "0").asHours
-        let totalHours = hoursCurrent + timeGranted.asHours
-        return "\(totalHours) hours"
-    }
-    
-    
-//    func getGoalMemberEntity(goal: FHKGoalParentEntity, member: FHKMemberEntity, collect: FHKRewardCollectedEntity) -> FHKGoalMemberEntity? {
-//        guard let emailParent = fhkConfiguration.parentMail(), let goalID = goal.id else {
-//            displayNotification(message: viewState.msnCreateGoalMemberDataUncompleted)
-//            return nil
-//        }
-//        
-//        return FHKGoalEntity(id: 0,
-//                             createdAt: "",
-//                             goalId:1,
-//                             memberId: UUID(),
-//                             rewardsSystemType: "",
-//                             rewardsSystemValue: 3,
-//                             accumulatedValue: 4,
-//                             parentEmail: "",
-//                             name: "",
-//                             parentId: 5,
-//                             updatedAt: "String"
-//        )
-//    }
 }
 
 private extension FHKRewardCollectScreenVM {
     
-    // get value by send to member goal
-//    func getAccumulatedValue(goal: FHKGoalMemberEntity, collectReward: FHKRewardReceivedEntity) -> Int {
-//        let valueTask = viewState.getValueTask(type: collectReward.rewardType, task: collectReward.task)
-//        
-//        if valueTask >= goal.value {
-//            return goal.value
-//        } else {
-//            return valueTask
-//        }
-//    }
+    func loadRewardExchangeData(memberId: UUID, force: Bool) async {
+        viewState.collectState = .loading
+        viewState.msnUserError = ""
+        viewState.isSessionExpired = false
+        
+        do {
+            let balance = try await fhkBalanceRepository.fetchBalance(memberId)
+            let rewards = try await fhkRewardsRepository.fetchParentRewards(force)
+            viewState.balance = balance
+            viewState.rewardCollectList = rewards
+            viewState.collectState = .loaded
+        } catch let appError {
+            await handleCollectError(appError)
+        }
+    }
+    
+    func switchToSendToSavings() {
+        viewState.activeDestinationOverride = .sendToSavings
+        viewState.msnUserError = ""
+        if viewState.collectState != .loaded {
+            viewState.collectState = .loaded
+        }
+    }
+    
+    func redeemReward(
+        selection: RedeemRewardSelection,
+        prepareParams: FHKRewardPrepareChangeParams
+    ) async {
+        guard !isExchangingReward else { return }
+        
+        isExchangingReward = true
+        viewState.isSubmitting = true
+        viewState.msnUserError = ""
+        viewState.isSessionExpired = false
+        viewState.collectState = .loading
+        defer {
+            isExchangingReward = false
+            viewState.isSubmitting = false
+        }
+        
+        let claimedValue = viewState.rewardCostFormatted(
+            coinsRequired: selection.coinsRequired,
+            timeRequired: selection.timeRequired,
+            workType: prepareParams.workType
+        )
+        let resolvedParentEmail = !prepareParams.parentEmail.isEmpty
+            ? prepareParams.parentEmail
+            : (parentMail ?? "")
+        
+        let changeParams = FHKRewardChangeParams(
+            memberId: prepareParams.memberId,
+            parentEmail: resolvedParentEmail,
+            taskId: prepareParams.task.id,
+            rewardId: selection.id,
+            nameReward: selection.name,
+            claimedValue: claimedValue,
+            state: "PENDING"
+        )
+        
+        let newCoins: Int
+        let newTime: String
+        switch prepareParams.workType {
+        case .coins:
+            newCoins = viewState.remainingCoinsAfterRedeem(
+                coinsRequired: selection.coinsRequired,
+                collectModel: prepareParams
+            )
+            newTime = viewState.normalizedTimeString(viewState.balance?.timeObtained)
+            
+        case .time:
+            newCoins = viewState.balance?.coinsObtained ?? 0
+            let remainingHours = viewState.remainingHoursAfterRedeem(
+                timeRequired: selection.timeRequired,
+                collectModel: prepareParams
+            )
+            newTime = "\(remainingHours) hours"
+        }
+        
+        let balanceUpdateParams = FHKUpdateBalanceParams(
+            memberID: prepareParams.memberId,
+            coinsObtained: newCoins,
+            timeObtained: newTime
+        )
+        
+        do {
+            let ticketEntity = try await fhkRewardsRepository.changeMemberReward(changeParams)
+            let updatedBalance = try await fhkBalanceRepository.updateBalance(
+                prepareParams.memberId,
+                balanceUpdateParams
+            )
+            viewState.balance = updatedBalance
+            viewState.goldenTicket = ticketEntity
+            viewState.collectState = .finish(result: .success)
+        } catch let appError {
+            await handleCollectError(appError)
+        }
+    }
     
     func fetchBalance(memberId: UUID) async {
         do {
@@ -158,14 +235,7 @@ private extension FHKRewardCollectScreenVM {
             viewState.balance = balance
             viewState.collectState = .loaded
         } catch let appError {
-            // If the Task was cancelled when the view was closed, we exit silently.
-            if appError == .cancelled { return }
-            
-            viewState.collectState = .finish(result: .error)
-            informateError(appError)
-            
-            // If you want to react to a specific case from the backend:
-            if case .backend(.recoveryCodeExpired, _) = appError {/* Here */}
+            await handleCollectError(appError)
         }
     }
     
@@ -176,14 +246,7 @@ private extension FHKRewardCollectScreenVM {
             viewState.goalParentList = goalParentList
             viewState.collectState = .loaded
         } catch let appError {
-            // If the Task was cancelled when the view was closed, we exit silently.
-            if appError == .cancelled { return }
-            
-            viewState.collectState = .finish(result: .error)
-            informateError(appError)
-            
-            // If you want to react to a specific case from the backend:
-            if case .backend(.recoveryCodeExpired, _) = appError {/* Here */}
+            await handleCollectError(appError)
         }
     }
     
@@ -194,65 +257,84 @@ private extension FHKRewardCollectScreenVM {
             viewState.goalMemberList = goalMemberList
             viewState.collectState = .loaded
         } catch let appError {
-            // If the Task was cancelled when the view was closed, we exit silently.
-            if appError == .cancelled { return }
-            
-            viewState.collectState = .finish(result: .error)
-            informateError(appError)
-            
-            // If you want to react to a specific case from the backend:
-            if case .backend(.recoveryCodeExpired, _) = appError {/* Here */}
+            await handleCollectError(appError)
         }
     }
     
     func fetchRewards(force: Bool) async {
         do {
             viewState.collectState = .loading
+            viewState.msnUserError = ""
             let rewards = try await fhkRewardsRepository.fetchParentRewards(force)
             viewState.rewardCollectList = rewards
             viewState.collectState = .loaded
         } catch let appError {
-            // If the Task was cancelled when the view was closed, we exit silently.
-            if appError == .cancelled { return }
-            
-            viewState.collectState = .finish(result: .error)
-            informateError(appError)
-            
-            // If you want to react to a specific case from the backend:
-            if case .backend(.recoveryCodeExpired, _) = appError {/* Here */}
+            await handleCollectError(appError)
         }
     }
     
-    func informateError(_ error: any FHKError) {
+    func isSessionExpiredError(_ error: FHKAppError) -> Bool {
+        switch error {
+        case .unauthorized,
+             .apiError(statusCode: 401, _),
+             .backend(.invalidOrExpiredToken, _),
+             .backend(.invalidRefreshToken, _):
+            return true
+        default:
+            return false
+        }
+    }
+    
+    func resolveLocalizedErrorMessage(for error: FHKAppError) -> String {
+        let key = error.msnLocalizedKey
+        let resolved = key.localized
+        if resolved.isEmpty || resolved == key {
+            return viewState.msnUpdateBalanceFail
+        }
+        return resolved.capitalizingFirstLetter()
+    }
+    
+    func informateError(_ error: FHKAppError) {
         // We only send to Firebase if the error is configured to be reported.
         if error.isShouldTrack {
             fhkAnalitycs.track(.error(.init(from: error)))
         }
         
         // We show the user the localized message (UX)
-        viewState.msnUserError = error.msnLocalizedKey.localized
+        viewState.msnUserError = resolveLocalizedErrorMessage(for: error)
         
         // We print the full details to the console (Debug)
         Logger.error(error.logMessage)
     }
     
+    func handleCollectError(_ appError: FHKAppError) async {
+        if appError == .cancelled { return }
+        
+        informateError(appError)
+        
+        if isSessionExpiredError(appError) {
+            viewState.isSessionExpired = true
+            try? fhkProfileRepository.clearTokens()
+            try? fhkConfiguration.deleteTokens()
+            await fhkRewardsRepository.clearCache()
+        }
+        
+        viewState.collectState = .finish(result: .error)
+    }
 }
 
 private extension FHKRewardCollectScreenVM {
     
     func filterGoals(params: FHKRewardPrepareChangeParams) async {
-//        var goalFiltered: [FHKGoalMemberEntity] = []
-//        viewState.goalList = viewState.goalList
-//        
-//        if model.rewardType == .coins {
-//            goalFiltered = viewState.goalList.filteredGoalsWithCoins(lessThan: model.task.coinsGranted)
-//        } else {
-//            let timeValue = model.task.timeGranted.asHours
-//            goalFiltered = viewState.goalList.filteredGoalsWithTime(lessThan: timeValue)
-//        }
-//        
-//        viewState.goalList = goalFiltered
+        var goalFiltered: [FHKGoalParentEntity] = []
+
+        if params.workType == .coins {
+            goalFiltered = viewState.goalParentList.applyFilteredGoalsWithCoins
+        } else {
+            goalFiltered = viewState.goalParentList.applyFilteredGoalsWithTime
+        }
         
+        viewState.goalParentList = goalFiltered
     }
     
     func updateBalanceMember(params: FHKUpdateBalanceParams) async {
@@ -261,81 +343,55 @@ private extension FHKRewardCollectScreenVM {
             let _ = try await fhkBalanceRepository.updateBalance(params.memberID, params)
             await fetchBalance(memberId: params.memberID)
             viewState.collectState = .finish(result: .success)
-        } catch {
-            handleBalanceError(error)
+        } catch let appError {
+            await handleCollectError(appError)
         }
     }
     
     func exchangeByReward(params: FHKRewardChangeParams) async {
-//        viewState.collectState = .loading
-//        do {
-//            fhkRewardsRepository.changeMemberReward
-//            try await fhkBalanceRepository.sendGoldenTicket(ticketData)
-//            viewState.goldenTicket = FHKGoldenTicketEntity(
-//                recipientName: ticketData.recipientName,
-//                taskDescription: ticketData.taskDescription,
-//                reward: ticketData.reward,
-//                ticketCode: Utils.numberBarCode)
-//            viewState.collectState = .finish(result: .success)
-//        } catch {
-//            handleBalanceError(error)
-//        }
+        viewState.collectState = .loading
+
+        do {
+            let ticketEntity = try await fhkRewardsRepository.changeMemberReward(params)
+            viewState.goldenTicket = ticketEntity
+            viewState.collectState = .finish(result: .success)
+        } catch let appError {
+            await handleCollectError(appError)
+        }
     }
     
-//    func upsertMemberGoal(goalMember: FHKGoalEntity) async {
-//        viewState.collectState = .loading
-//        
-//        do {
-//            try await fhkGoalsRepository.createGoalMember(goalMember)
-//            viewState.collectState = .finish(result: .success)
-//        } catch {
-//            handleBalanceError(error)
-//        }
-//    }
-    
-//    func proccessRemainingBalance(balanceRemaining: FHKBalanceRemainingEntity) async {
-//        let valueTask = viewState.getValueTask(type: balanceRemaining.collectReward.rewardType, task: balanceRemaining.collectReward.task)
-//        
-//        // if has reward remaining
-//        if valueTask > balanceRemaining.goal.value {
-//            switch balanceRemaining.collectReward.rewardType {
-//            case .coins:
-//                let balanceKidsCoins = FHKBalanceKidsCoinsEntity(
-//                    memberId: balanceRemaining.memberId,
-//                    coinsObtained: balanceRemaining.collectReward.task.coinsGranted)
-//                await updateBalanceCoinsMember(balance: balanceKidsCoins)
-//                
-//            case .time:
-//                let timeValueGranted = balanceRemaining.collectReward.task.timeGranted.asHours - balanceRemaining.goal.value
-//                let timeMeasureGranted = viewState.getDescriptionType(type: balanceRemaining.collectReward.rewardType)
-//                let valueToUpdate = "\(timeValueGranted) \(timeMeasureGranted)"
-//                
-//                let balanceTime = FHKBalanceTimeEntity(memberId: balanceRemaining.memberId, timeObtained: valueToUpdate)
-//                await updateBalanceTimeMember(balance: balanceTime)
-//            }
-//        } else {
-//            Logger.info("unnecessary Update Remaining Balance")
-//        }
-//    }
-    
-    func displayNotification(message: String, type: ToastType = .warning) {
-        fhkToast.show(viewState.toastInfo(msn: message, type: type))
+    func createMemberGoal(params: FHKGoalMemberParams) async {
+        viewState.collectState = .loading
+        
+        do {
+            let _ = try await fhkGoalsRepository.createMemberGoal(params)
+            viewState.collectState = .finish(result: .success)
+        } catch let appError {
+            await handleCollectError(appError)
+        }
     }
     
-    private func handleBalanceError(_ error: Error) {
-        //informateError(FHKRewardError.fetchBalanceFailed)
-        viewState.collectState = .finish(result: .error)
+    
+    func updateMemberGoal(goalId: Int, params: FHKUpdateGoalMemberParams) async {
+        viewState.collectState = .loading
+        
+        do {
+            let _ = try await fhkGoalsRepository.updateMemberGoal(goalId, params)
+            viewState.collectState = .finish(result: .success)
+        } catch let appError {
+            await handleCollectError(appError)
+        }
     }
 }
 
-//extension Array where Element == FHKGoalMemberEntity {
-//    func filteredGoalsWithCoins(lessThan min: Int) -> [FHKGoalMemberEntity] {
-//        self.filter { $0.measureType == FHKWorkType.coins.value /*&& $0.value >= min*/ }
-//    }
-//}
-//
-//extension Array where Element == FHKGoalMemberEntity {
-//    func filteredGoalsWithTime(lessThan limit: Int) -> [FHKGoalMemberEntity] {
-//        self.filter { $0.measureType.isTimeUnit /*&& limit >=  $0.value*/ }
-//    }
-//}
+extension Array where Element == FHKGoalParentEntity {
+    var applyFilteredGoalsWithCoins: [FHKGoalParentEntity] {
+        self.filter { $0.measureType == FHKWorkType.coins.value && $0.status == .active }
+    }
+}
+
+extension Array where Element == FHKGoalParentEntity {
+    var applyFilteredGoalsWithTime: [FHKGoalParentEntity] {
+        self.filter { $0.measureType.isTimeUnit && $0.status == .active }
+    }
+}

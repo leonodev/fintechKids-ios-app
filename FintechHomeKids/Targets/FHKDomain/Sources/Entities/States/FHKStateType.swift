@@ -5,7 +5,7 @@
 //  Created by Fredy Leon on 03/12/2026.
 //
 
-public enum FHKStateType: String, Equatable, Sendable, Encodable {
+public enum FHKStateType: String, Equatable, Sendable, Codable {
     case active = "active"
     case inactive = "inactive"
     

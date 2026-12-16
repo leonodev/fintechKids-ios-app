@@ -121,28 +121,8 @@ public struct FHKRewardCollectScreen: View {
                          mode: .solid,
                          action: {
             Task {
-                
-                switch changeParams.workType {
-                case .coins:
-                    break
-//                    let newCoinsValue = viewModel.getCoinsValueUpdated(coinsGranted: changeParams.task.coinsGranted)
-//                    let timerValueCurrent = viewModel.viewState.balance?.timeObtained ?? "00:00:00"
-//                    
-//                    let params = FHKUpdateBalanceParams(memberID: memberEntity.identificationUUID,
-//                                                        coinsObtained: newCoinsValue,
-//                                                        timeObtained: timerValueCurrent)
-//                    await viewModel.action(.updateBalance(params: params))
-                    
-                case .time:
-                    break
-//                    let newTimerValue = viewModel.getTimeValueUpdated(timeGranted: collectParams.task.timeGranted)
-//                    let coinsValueCurrent = viewModel.viewState.balance?.coinsObtained ?? 0
-//                    
-//                    let params = FHKUpdateBalanceParams(memberID: memberEntity.identificationUUID,
-//                                                        coinsObtained: coinsValueCurrent,
-//                                                        timeObtained: newTimerValue)
-//                    await viewModel.action(.updateBalance(params: params))
-                }
+                let params = viewModel.viewState.updateBalanceMember(type: changeParams.workType, params: changeParams)
+                await viewModel.action(.updateBalance(params: params))
             }
         })
         .padding()
@@ -183,15 +163,48 @@ public struct FHKRewardCollectScreen: View {
                                         Task {
                                             viewModel.fhkModal.dismiss()
                                             
-//                                            guard let goalMember = viewModel.getGoalMemberEntity(goal: goal,
-//                                                                                                 member: memberEntity,
-//                                                                                                 collect: collectEntity) else { return }
-//                                            await viewModel.action(.upsertMemberGoal(goalMember: goalMember))
-//                                            
-//                                            let remainingBalance = FHKBalanceRemainingEntity(memberId: memberEntity.identificationUUID,
-//                                                                                          collectReward: collectEntity,
-//                                                                                          goal: goal)
-//                                            await viewModel.action(.proccessRemainingBalance(remainingBalance))
+                                            let valueTask = viewModel.viewState.getValueTask(type: goal.measureType, task: changeParams.task)
+                                            let result = viewModel.viewState.isGoalMemberCurrentlyInProgress(goalId: goal.id)
+                                            let goalCurrentMember = viewModel.viewState.goalMemberCurrent(goalParentId: goal.id)
+                                            
+                                            let (newAccumulated, surplus) = viewModel.viewState.calculateGoalUpdate(
+                                                currentAccumulated: goalCurrentMember?.accumulatedValue ?? 0,
+                                                currentEarned: valueTask,
+                                                goalTarget: goal.value
+                                            )
+                                             
+                                            // If is by update member's goal
+                                            if result.isInProgress, let id = result.memberGoal?.id {
+
+                                                let updateGoalMemberParams = FHKUpdateGoalMemberParams(accumulatedValue: newAccumulated,
+                                                                                                       rewardsSystemType: goal.measureType,
+                                                                                                       rewardsSystemValue: goal.value,
+                                                                                                       name: goal.name
+                                                                                           )
+                                                await viewModel.action(.updateMemberGoal(goalId: id,
+                                                                                         params: updateGoalMemberParams))
+                                            }
+                                            // If is by crete member's goal
+                                            else {
+                                                let createGoalMemberParams = FHKGoalMemberParams(goalId: goal.id,
+                                                                                           memberId: memberEntity.identificationUUID,
+                                                                                           rewardsSystemType: goal.measureType,
+                                                                                           rewardsSystemValue: goal.value,
+                                                                                           accumulatedValue: newAccumulated,
+                                                                                           parentEmail: viewModel.viewState.parentEmail,
+                                                                                           name: goal.name
+                                                )
+                                                await viewModel.action(.createMemberGoal(params: createGoalMemberParams))
+                                            }
+                                            
+                                            
+                                            if surplus > 0 {
+                                                let paramsExcess = viewModel.viewState.getParamsUpdateSurplusBalance(type: goal.measureType,
+                                                                                                              surplus: surplus,
+                                                                                                              memberID: memberEntity.identificationUUID)
+                                                
+                                                await viewModel.action(.updateBalance(params: paramsExcess))
+                                            }
                                         }
                                     },
                                                         cancelAction: {
@@ -201,8 +214,8 @@ public struct FHKRewardCollectScreen: View {
                             }
                         },
                                     content: {
-//                            goalContentCardView(goal: goal,
-//                                                isContentDisabled: viewModel.viewState.isGoalCompleted(goalId: goal.id))
+                            goalContentCardView(goalParent: goal,
+                                                isContentDisabled: viewModel.viewState.isGoalCompleted(goalId: goal.id))
                         })
                         .padding()
                     }
@@ -310,27 +323,26 @@ public struct FHKRewardCollectScreen: View {
             ScrollView {
                 LazyVStack(alignment: .center, spacing: 0) {
                     ForEach(viewModel.viewState.rewardCollectList) { reward in
-                        Text("-----")
-//                        let taskHours = collectParams.task.timeGranted.asHours
-//                        let isValid = taskHours >= reward.requiredHours
-//                        
-//                        if isValid {
-//                            CardView(data: reward,
-//                                        isSelected: true,
-//                                        action: { item in
-//                                            print(item?.name ?? "-")
-//                                        },
-//                                        content: {
-//                                VStack(alignment: .leading) {
-//                                    DescriptionCardView(title: reward.name.uppercased(),
-//                                                        description: "")
-//                                    
-//                                    
-//                                   makeRewardItemView(item: reward, type: .time)
-//                                }
-//                            })
-//                            .padding()
-//                        }
+                        let taskHours = changeParams.task.timeGranted.asHours
+                        let isValid = taskHours >= reward.requiredHours
+                       
+                        if isValid {
+                            CardView(data: reward,
+                                        isSelected: true,
+                                        action: { item in
+                                            print(item?.name ?? "-")
+                                        },
+                                        content: {
+                                VStack(alignment: .leading) {
+                                    DescriptionCardView(title: reward.name.uppercased(),
+                                                        description: "")
+                                    
+                                    
+                                   makeRewardItemView(reward: reward, type: .time)
+                                }
+                            })
+                            .padding()
+                        }
                     }
                 }
                 .padding(.top)
@@ -347,22 +359,22 @@ public struct FHKRewardCollectScreen: View {
             ScrollView {
                 LazyVStack(alignment: .center, spacing: 0) {
                     ForEach(viewModel.viewState.rewardCollectList) { reward in
-                        Text("|||||")
-//                        let taskCoins = collectParams.task.coinsGranted
-//                        let isValid = taskCoins >= reward.coinsRequiered
-//                        
-//                        if isValid {
-//                            CardView { _ in } content: {
-//                                VStack(alignment: .leading) {
-//                                    DescriptionCardView(title: reward.name.uppercased(),
-//                                                        description: "")
-//                                    
-//                                    
-//                                    makeRewardItemView(item: reward, type: .coins)
-//                                }
-//                            }
-//                            .padding()
-//                        }
+                        
+                        let taskCoins = changeParams.task.coinsGranted
+                        let isValid = taskCoins >= reward.coinsRequiered
+                        
+                        if isValid {
+                            CardView { _ in } content: {
+                                VStack(alignment: .leading) {
+                                    DescriptionCardView(title: reward.name.uppercased(),
+                                                        description: "")
+                                    
+                                    
+                                    makeRewardItemView(reward: reward, type: .coins)
+                                }
+                            }
+                            .padding()
+                        }
                     }
                 }
                 .padding(.top)
@@ -375,13 +387,13 @@ public struct FHKRewardCollectScreen: View {
     
     @ViewBuilder
     private func makeRewardItemView(
-        item: FHKRewardParentEntity,
+        reward: FHKRewardParentEntity,
         type: FHKWorkType
     ) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: FHKSpace.space08) {
                 
-                Text(type == .time ? "\(item.timeRequiered)" : "\(item.coinsRequiered) KidsCoins" )
+                Text(type == .time ? "\(reward.timeRequiered)" : "\(reward.coinsRequiered) KidsCoins" )
                     .font(.PangramSans.bold(FHKSize.size24))
                     .foregroundColor(FHKColor.warning)
               
@@ -400,28 +412,33 @@ public struct FHKRewardCollectScreen: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            let collectValue = type == .time
-            ? item.timeRequiered
-            : "\(item.coinsRequiered) KidsCoins"
+            let changeValue = type == .time
+            ? reward.timeRequiered
+            : "\(reward.coinsRequiered) KidsCoins"
             
             viewModel.fhkModal.show(onDismiss: {},
                                     content: {
-                FHKConfirmationView(message: "Desea cambiar tus \(collectValue) de esta recompensa por: \(item.name.uppercased())?",
-                                    confirmButtonText: "SI",
-                                    cancelButtonText: "NO",
-                                    confirmAction: {
-//                    Task {
-//                        let ticketData = FHKGoldenTicketParamsEntity(
-//                            recipientName: memberEntity.memberName,
-//                            taskDescription: collectParams.task.name,
-//                            reward: item.name,
-//                            emailTo: viewModel.parentMail ?? "",
-//                            memberId: memberEntity.identificationUUID,
-//                            claimedValue: collectValue
-//                        )
-//                        viewModel.fhkModal.dismiss()
-//                        await viewModel.action(.collectSendTicketGold(ticket: ticketData))
-//                    }
+                
+                FHKConfirmationView(
+                    message: viewModel.viewState.msnExchangeReward(value: changeValue,
+                                                                   nameReward: reward.name.uppercased()),
+                    confirmButtonText: viewModel.viewState.titleYes,
+                    cancelButtonText: viewModel.viewState.titleNo,
+                    confirmAction: {
+                    
+                    Task {
+                        let infoParams = FHKRewardChangeParams(
+                            memberId: memberEntity.identificationUUID,
+                            parentEmail: viewModel.viewState.parentEmail,
+                            taskId: changeParams.task.id,
+                            rewardId: reward.id,
+                            nameReward: reward.name,
+                            claimedValue: changeParams.task.timeGranted
+                        )
+                        
+                        viewModel.fhkModal.dismiss()
+                        await viewModel.action(.exchangeByReward(params: infoParams))
+                    }
                 },
                                     cancelAction: {
                     viewModel.fhkModal.dismiss()
@@ -487,6 +504,7 @@ public struct FHKRewardCollectScreen: View {
         FHKRewardCollectScreen(changeParams: FHKRewardPrepareChangeParams(
             memberId: UUID(),
             parentEmail: "parent@domain.com",
+            task: FHKCreateTaskEntity.previewItem,
             workType: .coins,
             destinationType: .assignToGoal
         ),
@@ -494,4 +512,3 @@ public struct FHKRewardCollectScreen: View {
         .withPreviewRouter()
     }
 }
-

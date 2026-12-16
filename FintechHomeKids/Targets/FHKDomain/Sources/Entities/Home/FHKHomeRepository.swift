@@ -18,7 +18,7 @@ public struct FHKHomeRepository: Sendable {
     }
     
     public var fetchRewardCollected:
-    @Sendable(Bool) async throws(FHKAppError) -> [FHKRewardChangeEntity] = { _ in
+    @Sendable(Bool) async throws(FHKAppError) -> [FHKRewardMemberEntity] = { _ in
         throw FHKAppError.unknown
     }
     
@@ -54,7 +54,7 @@ extension FHKHomeRepository {
         }
         
         preview.fetchRewardCollected = { _ in
-            [FHKRewardChangeEntity.previewItem]
+            [FHKRewardMemberEntity.previewItem]
         }
         
         preview.fetchMemberById = { _ in

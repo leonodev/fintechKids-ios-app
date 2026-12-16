@@ -7,7 +7,7 @@
 
 import Foundation
 
-public struct FHKGoalMemberParams: Sendable, Encodable {
+public struct FHKGoalMemberParams: Sendable, Encodable, Equatable {
     public let goalId: Int
     public let memberId: UUID
     public let rewardsSystemType: String

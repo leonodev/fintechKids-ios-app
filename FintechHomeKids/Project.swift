@@ -124,7 +124,8 @@ let rewardsFeatureTarget = Target.module(
         .target(name: "FHKDomain"),
         .target(name: "FHKDesignSystem"),
         .target(name: "FHKCore")
-    ]
+    ],
+    testPlanPath: "Targets/Features/FHKRewards/FHKRewards.xctestplan"
 )
 
 let tasksFeatureTarget = Target.module(
@@ -161,6 +162,7 @@ let project = Project.makeApp(
     schemes:
         Scheme.makeSchemes(appName: "FintechHomeKids") + [
         Scheme.makeSchemeTestplan(for: "FHKAuth", testPlanName: "FHKAuth"),
+        Scheme.makeSchemeTestplan(for: "FHKRewards", testPlanName: "FHKRewards"),
         Scheme.makeSchemeExample(for: "FHKDesignSystemExample"),
         Scheme.makeSchemeExample(for: "FHKAuthExample"),
         Scheme.makeSchemeExample(for: "FHKHomeExample"),

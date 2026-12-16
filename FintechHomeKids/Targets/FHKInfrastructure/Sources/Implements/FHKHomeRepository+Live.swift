@@ -55,9 +55,8 @@ public extension FHKHomeRepository {
             }
             
             Logger.info("🌐 Getting Reward Collected list from backend")
-            let responseDto: [FHKRewardChangeResponseDto] = try await FHKAPI.Builder()
+            let responseDto: [FHKRewardMemberResponseDto] = try await FHKAPI.Builder()
                 .setPath(.rewards)
-                .set(urlParam: "email_parent", value: emailParent)
                 .setMethod(.GET)
                 .build()
                 .execute()
@@ -73,7 +72,7 @@ public extension FHKHomeRepository {
 
 private final actor HomeLiveCached {
     var membersCache: CachedData<[FHKMemberEntity]>?
-    var rewardCollectedCache: CachedData<[FHKRewardChangeEntity]>?
+    var rewardCollectedCache: CachedData<[FHKRewardMemberEntity]>?
     
     func getValidMembersCache(forceRefresh: Bool) async -> [FHKMemberEntity]? {
         guard !forceRefresh, let cache = membersCache, await !cache.isExpired() else {
@@ -86,14 +85,14 @@ private final actor HomeLiveCached {
         self.membersCache = CachedData(content: list)
     }
     
-    func getValidRewardsCache(forceRefresh: Bool) async -> [FHKRewardChangeEntity]? {
+    func getValidRewardsCache(forceRefresh: Bool) async -> [FHKRewardMemberEntity]? {
         guard !forceRefresh, let cache = rewardCollectedCache, await !cache.isExpired() else {
             return nil
         }
         return cache.content
     }
     
-    func setRewardsCache(_ list: [FHKRewardChangeEntity]) {
+    func setRewardsCache(_ list: [FHKRewardMemberEntity]) {
         self.rewardCollectedCache = CachedData(content: list)
     }
     

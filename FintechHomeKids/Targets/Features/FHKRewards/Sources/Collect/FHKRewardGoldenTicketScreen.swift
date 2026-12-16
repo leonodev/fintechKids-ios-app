@@ -25,13 +25,13 @@ public struct FHKRewardGoldenTicketScreen: View {
                 VStack {
                     Text("msn_congratulations_reward_golden_ticket".localized.capitalizingFirstLetter())
                         .font(.PangramSans.bold(FHKSize.size16))
-                        .foregroundColor(FHKColor.lunarSand)
+                        .foregroundColor(FHKColor.indigo)
                         .padding()
                     
-//                    GoldenTicketView(recipientName: ticketEntity.recipientName,
-//                                     taskDescription: ticketEntity.taskDescription,
-//                                     reward: ticketEntity.reward,
-//                                     ticketCode: "\(ticketEntity.ticketCode)")
+                    GoldenTicketView(recipientName: ticketEntity.memberReward.member.memberName,
+                                     taskDescription: ticketEntity.memberReward.nameTask ?? "-",
+                                     reward: ticketEntity.memberReward.nameReward,
+                                     ticketCode: ticketEntity.ticketCode)
                 }
             }
         )

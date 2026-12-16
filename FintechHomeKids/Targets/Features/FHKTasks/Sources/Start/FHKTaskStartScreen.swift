@@ -215,6 +215,7 @@ public struct FHKTaskStartScreen: View {
     private func goToCollectReward(_ workType: FHKWorkType, _ destinationType: FHKRewardDestinationType) {
         let params = FHKRewardPrepareChangeParams(memberId: member.identificationUUID,
                                                   parentEmail: viewModel.viewState.parentEmail,
+                                                  task: task,
                                                   workType: workType,
                                                   destinationType: destinationType
         )
@@ -232,4 +233,3 @@ public struct FHKTaskStartScreen: View {
             .withPreviewRouter()
     }
 }
-
