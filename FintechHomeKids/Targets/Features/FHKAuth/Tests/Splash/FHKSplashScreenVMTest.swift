@@ -22,8 +22,7 @@ struct FHKSplashScreenVMTest {
         
         await inject.withOverrides {
             // configue mock login
-            var loginMock = FHKLoginRepository.test
-            loginMock.hasSavedToken = { false }
+            let loginMock = FHKLoginRepository.test
             inject.fhkLoginRepository = loginMock
             
             
@@ -54,8 +53,7 @@ struct FHKSplashScreenVMTest {
         
         await inject.withOverrides {
             // configue mock login
-            var loginMock = FHKLoginRepository.test
-            loginMock.hasSavedToken = { false }
+            let loginMock = FHKLoginRepository.test
             inject.fhkLoginRepository = loginMock
             
             // configue mock splash
@@ -82,8 +80,6 @@ struct FHKSplashScreenVMTest {
     @Test("Navigate language screen, when error reading language",
           .tags(.language))
     func goToLanguageScreen_when_errorReadingLanguage() async throws {
-        let mockError = NSError(domain: "Error", code: 401)
-        
         await inject.withOverrides {
             let splashSpy = CallTracker()
             
@@ -91,7 +87,7 @@ struct FHKSplashScreenVMTest {
             var splashMock = FHKSplashRepository.test
             splashMock.readLanguageCurrent = {
                 splashSpy.increment()
-                throw mockError
+                return nil
             }
             inject.fhkSplashRepository = splashMock
             
@@ -114,17 +110,23 @@ struct FHKSplashScreenVMTest {
         
         await inject.withOverrides {
             // configue mock login
-            var loginMock = FHKLoginRepository.test
-            loginMock.hasSavedToken = { true }
+            let loginMock = FHKLoginRepository.test
             inject.fhkLoginRepository = loginMock
             
             // configue mock splash
             var splashMock = FHKSplashRepository.test
             splashMock.readLanguageCurrent = {
                 splashSpy.increment()
-                return "es"
+                return "ES"
             }
             inject.fhkSplashRepository = splashMock
+            
+            // configue mock configuration
+            var configMock = FHKConfiguration.test
+            configMock.hasSavedToken = {
+                return true
+            }
+            inject.fhkConfiguration = configMock
             
             let sut = await FHKSplashScreenVM()
             await sut.action(.readLanguageCurrent)

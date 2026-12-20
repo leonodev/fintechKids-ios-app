@@ -50,7 +50,7 @@ public extension DependenciesInjection {
 }
 
 #if DEBUG
-extension FHKConfiguration {
+public extension FHKConfiguration {
     
     static var test: Self {
         Self()

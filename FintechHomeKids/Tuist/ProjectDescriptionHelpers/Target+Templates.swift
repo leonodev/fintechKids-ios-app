@@ -72,6 +72,17 @@ public extension Target {
 
         // 2. Target de Tests
         if hasTests {
+            // Creamos las dependencias base del test
+            var testTargetDependencies: [TargetDependency] = [.target(name: name)]
+            
+            // Si el módulo actual NO es FHKInfrastructure, lo agregamos por defecto
+            if name != "FHKInfrastructure" {
+                testTargetDependencies.append(.target(name: "FHKInfrastructure"))
+            }
+            
+            // Concatenamos con los testDependencies opcionales que pases por parámetro
+            testTargetDependencies.append(contentsOf: testDependencies)
+            
             let testTarget = Target.target(
                 name: "\(name)Tests",
                 destinations: destinations,
@@ -84,7 +95,7 @@ public extension Target {
                 ]),
                 sources: ["\(basePath)/Tests/**"],
                 resources: makeTestResources(basePath: basePath, testPlanPath: testPlanPath),
-                dependencies: [.target(name: name)] + testDependencies,
+                dependencies: [.target(name: name)] + testTargetDependencies,
                 settings: defaultSettings
             )
             targets.append(testTarget)

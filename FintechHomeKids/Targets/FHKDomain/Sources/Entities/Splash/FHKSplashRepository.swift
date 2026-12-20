@@ -33,12 +33,12 @@ public extension FHKSplashRepository {
         
         repository.loadSetting = {
             FHKRemoteConfigEntity(cachedTimeExpiration: 1,
-                                  enabledLanguages: ["en" : true],
+                                  enabledLanguages: ["EN" : true],
                                   menusBottomBarEnables: [FHKMenuHomeItem.previewMenuHomeItem],
                                   updatedAt: "2026-11-28T05:49:06.791Z")
         }
         
-        repository.readLanguageCurrent = { "es" }
+        repository.readLanguageCurrent = { "EN" }
         
         repository.checkVersion = { _ in
             FHKAppVersionEntity(platform: "IOS",
@@ -59,7 +59,7 @@ public extension FHKSplashRepository {
     static var preview: Self {
         var repository = Self()
         
-        repository.readLanguageCurrent = { "en" }
+        repository.readLanguageCurrent = { "EN" }
         
         repository.checkVersion = { _ in
             FHKAppVersionEntity(platform: "IOS",
