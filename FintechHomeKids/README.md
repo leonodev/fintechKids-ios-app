@@ -47,7 +47,7 @@ FintechHomeKids/
     │   ├── FHKCore/                 # Base: ViewModel protocol, NavigationRouter, inject, FHKAppError, seguridad
     │   └── FHKDesignSystem/         # UI Kit propio: tokens (FHKColor, FHKSpace), componentes, Lotties, fuentes
     ├── FHKDomain/                   # Entidades (*Entity), *Params y contratos Sendable (.test / .preview)
-    ├── FHKInfrastructure/           # Repositorios *+Live.swift, FHKAPI.Builder, FHKPath, DTOs, Supabase, Firebase
+    ├── FHKInfrastructure/           # Repositorios *+Live.swift, FHKAPI.Builder, FHKPath, DTOs y Firebase
     └── Features/                    # Features desacopladas (Sources + Resources + Tests + Example App)
         ├── FHKAuth/                 # 001 Login · 002 Register · 003 ForgotPassword · 004 Splash · 005 Language
         ├── FHKHome/                 # 006 Home Dashboard · 007 Profile

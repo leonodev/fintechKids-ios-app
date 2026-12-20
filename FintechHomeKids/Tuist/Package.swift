@@ -24,7 +24,6 @@ let package = Package(
         .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.2"),
         .package(url: "https://github.com/apple/swift-algorithms.git", from: "1.2.1"),
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing.git", from: "1.18.7"),
-        .package(url: "https://github.com/supabase/supabase-swift.git", from: "2.5.1"),
         .package(url: "https://github.com/leonodev/FLib-Utils.git", from: "1.0.5"),
         .package(url: "https://github.com/firebase/firebase-ios-sdk.git", from: "12.6.0"),
         .package(url: "https://github.com/leonodev/FLib-Injections.git", from: "1.0.10"),

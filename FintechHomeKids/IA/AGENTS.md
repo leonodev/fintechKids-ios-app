@@ -34,7 +34,7 @@
 | `FHKCore` | `Targets/FHKCore/FHKCore` | Static Framework + `Tests` | Protocolo `FHKCore.ViewModel`, `NavigationRouter`, `RoutesDestination`, alias `inject`, `FHKAppError`, `FHKEnvironmentType`, `JailbreakManager`, `CachedData`, wrappers de storage/seguridad/analítica. |
 | `FHKDesignSystem` | `Targets/FHKCore/FHKDesignSystem` | Static Framework + `Example` | Componentes UI (`FHKScreenContainer`, `FHKButtonPrimary`, `CardView`, `ToastView`, modales, badges), tokens (`FHKColor`, `FHKSpace`, `FHKSize`), fuentes `PangramSans`, `Lotties`, `FHKPreview`, helpers `.localized`. |
 | `FHKDomain` | `Targets/FHKDomain` | Static Framework | Entidades (`*Entity`), parámetros (`*Params`), errores de dominio y contratos de repositorios (`struct` `Sendable` + `.test`/`.preview`). |
-| `FHKInfrastructure` | `Targets/FHKInfrastructure` | Static Framework | Implementaciones `*+Live.swift` (cachés en `actor`), `FHKAPI.Builder` (retry + refresh JWT vía `FHKTokenRefresher`), `FHKPath`, DTOs, mappers, `FHKSupabaseAPI` y Firebase. |
+| `FHKInfrastructure` | `Targets/FHKInfrastructure` | Static Framework | Implementaciones `*+Live.swift` (cachés en `actor`), `FHKAPI.Builder` (retry + refresh JWT vía `FHKTokenRefresher`), `FHKPath`, DTOs, mappers y Firebase. |
 | `FHKAuth` | `Targets/Features/FHKAuth` | Feature + `Tests` + `Example` | Splash, Idioma, Login, Registro, Recuperar contraseña (`FHKAuth.xctestplan`). |
 | `FHKHome` | `Targets/Features/FHKHome` | Feature + `Tests` + `Example` | Panel principal (Home) y Perfil. |
 | `FHKMembers` | `Targets/Features/FHKMembers` | Feature + `Tests` + `Example` | Registro y detalle de miembros. |
@@ -68,7 +68,7 @@ Cada carpeta bajo `IA/specs/` contiene `spec.md` (funcional) y `tasks.md` (backl
 
 ### Dependencias (`Tuist/Package.swift`), Entornos y Contrato Backend REST (FastAPI / OpenAPI)
 
-- **SPM:** `FLib-Injections`, `FLib-Utils`, `FLib-Storage` (`leonodev`); `supabase-swift`; `firebase-ios-sdk` (`Analytics`, `Firestore`, `Crashlytics`, `Messaging`, `RemoteConfig`); backend REST FastAPI (`FHKPath`); `lottie-spm`, `swift-algorithms`, `swift-snapshot-testing`.
+- **SPM:** `FLib-Injections`, `FLib-Utils`, `FLib-Storage` (`leonodev`); `firebase-ios-sdk` (`Analytics`, `Firestore`, `Crashlytics`, `Messaging`, `RemoteConfig`); backend REST FastAPI (`FHKPath`); `lottie-spm`, `swift-algorithms`, `swift-snapshot-testing`.
 - **Entornos iOS (`Configurations/`) y URLs de Contrato Backend (Render + Local):**
 
 | Entorno | Scheme / Bundle ID | Despliegue Backend | Base URL | OpenAPI JSON (fuente para IA) | Docs Humanos (`Swagger` / `ReDoc`) |

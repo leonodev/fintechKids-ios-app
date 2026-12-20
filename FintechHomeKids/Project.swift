@@ -56,12 +56,10 @@ let infrastructureTarget = Target.module(
     dependencies: [
         .target(name: "FHKDomain"),
         .target(name: "FHKCore"),
-        .external(name: "Supabase"),
         .external(name: "FirebaseAnalytics"),
         .external(name: "FirebaseFirestore"),
         .external(name: "FirebaseCrashlytics"),
-        .external(name: "FirebaseMessaging"),
-        .external(name: "FirebaseRemoteConfig")
+        .external(name: "FirebaseMessaging")
     ]
 )
 

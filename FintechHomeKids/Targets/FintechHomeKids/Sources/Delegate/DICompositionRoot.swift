@@ -21,7 +21,6 @@ enum DICompositionRoot {
     
     static func configure() {
         registerCore()
-        registerServices()
         registerFeatures()
     }
     
@@ -38,16 +37,6 @@ enum DICompositionRoot {
         inject.fhkLanguage = .live
         inject.fhkCameraPermission = .live
         inject.fhkModal = .live
-    }
-    
-    // MARK: - External Services & Supabase
-    private static func registerServices() {
-        do {
-            let client = try FHKSupabaseAPI.makeClient()
-            inject.fhkRegisterMembersRepository = .live(supabaseClient: client)
-        } catch {
-            fatalError("❌ Critical error during dependency registration: \(error)")
-        }
     }
     
     // MARK: - Features
